@@ -1,0 +1,219 @@
+{
+  "version": "0.2.0",
+  "updated_at": "2026-07-01",
+  "premium_thresholds": {
+    "instant_alert_max": 0.2,
+    "watch_alert_max": 0.5
+  },
+  "sources": [
+    {
+      "id": "user_nocts_screenshot_2026_06",
+      "label": "User supplied Nocts template screenshots",
+      "type": "image"
+    },
+    {
+      "id": "user_sapphire_knife_screenshots_2026_06",
+      "label": "User supplied sapphire Butterfly/M9/Karambit template screenshots",
+      "type": "image"
+    },
+    {
+      "id": "steam_crimson_kimono_guide_2881155935",
+      "label": "The Comprehensive Crimson Kimono Guide",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2881155935",
+      "type": "steam_guide"
+    }
+  ],
+  "rules": [
+    {
+      "id": "blue_butterfly_reference",
+      "display_name": "Butterfly Knife gem reference patterns",
+      "item_family": "knife",
+      "match": {
+        "market_hash_contains_any": [
+          "Butterfly Knife | Doppler",
+          "Butterfly Knife | Gamma Doppler"
+        ],
+        "paint_indexes_any": [415, 416, 568]
+      },
+      "source": "user_sapphire_knife_screenshots_2026_06",
+      "reference_note": "Sapphire list is reused for Sapphire, Ruby, and Emerald gems. Only listed seeds are tracked.",
+      "tiers": [
+        {
+          "tier": "T1",
+          "label": "full_no_green",
+          "seeds": [41, 92, 180, 241, 242, 252, 281, 393, 420, 426, 468, 503, 575, 602, 609, 628, 671, 704, 771, 777, 832, 874, 897, 961, 965, 985]
+        },
+        {
+          "tier": "T2",
+          "label": "double_side_no_green_outer_teeth_silk_green",
+          "seeds": [101, 107, 208, 330, 403, 417, 449, 456, 494, 550, 557, 576, 601, 621, 648, 664, 681, 807]
+        },
+        {
+          "tier": "T3+",
+          "label": "held_no_green",
+          "seeds": [29, 150, 159, 398, 497, 577, 721, 788, 936]
+        },
+        {
+          "tier": "T3+",
+          "label": "double_side_silk_green",
+          "seeds": [34, 81, 87, 147, 169, 221, 375, 407, 428, 476, 505, 583, 622, 660, 668, 768, 793, 872]
+        },
+        {
+          "tier": "T3+",
+          "label": "double_side_low_green",
+          "seeds": [127, 128, 239, 306, 344, 380, 405, 502, 544, 607, 826, 871, 923]
+        }
+      ]
+    },
+    {
+      "id": "blue_m9_reference",
+      "display_name": "M9 Bayonet gem reference patterns",
+      "item_family": "knife",
+      "match": {
+        "market_hash_contains_any": [
+          "M9 Bayonet | Doppler",
+          "M9 Bayonet | Gamma Doppler"
+        ],
+        "paint_indexes_any": [415, 416, 568]
+      },
+      "source": "user_sapphire_knife_screenshots_2026_06",
+      "reference_note": "Sapphire list is reused for Sapphire, Ruby, and Emerald gems. Only listed seeds are tracked.",
+      "tiers": [
+        {
+          "tier": "T1",
+          "label": "double_side_no_green",
+          "seeds": [41, 180, 242, 281, 420, 468, 503, 583, 602, 609, 628, 668, 671, 704, 777, 874, 897, 961, 985]
+        },
+        {
+          "tier": "T2",
+          "label": "held_no_green",
+          "seeds": [34, 92, 126, 127, 144, 158, 199, 204, 219, 239, 241, 243, 256, 263, 275, 292, 316, 322, 338, 341, 344, 348, 362, 380, 393, 407, 426, 467, 478, 501, 505, 534, 542, 562, 575, 618, 622, 623, 643, 724, 748, 763, 768, 779, 832, 882, 923, 965]
+        },
+        {
+          "tier": "T3+",
+          "label": "held_silk_green",
+          "seeds": [40, 46, 58, 81, 93, 147, 149, 197, 198, 215, 317, 356, 367, 399, 403, 405, 406, 449, 520, 621, 652, 692, 731, 739, 745, 751, 754, 842, 880, 906, 952, 971, 975]
+        },
+        {
+          "tier": "T3+",
+          "label": "held_low_green",
+          "seeds": [56, 101, 121, 128, 165, 171, 182, 186, 202, 208, 223, 257, 326, 455, 465, 474, 482, 486, 495, 541, 544, 545, 571, 707, 714, 726, 742, 795, 827, 848, 932, 944, 997]
+        },
+        {
+          "tier": "T3+",
+          "label": "double_side_low_green",
+          "seeds": [252, 614, 793, 826, 840]
+        },
+        {
+          "tier": "T3+",
+          "label": "back_no_green_front_decent",
+          "seeds": [456, 494, 550, 576, 578, 607, 648, 660, 664, 771, 807, 890]
+        },
+        {
+          "tier": "T3+",
+          "label": "back_no_green",
+          "seeds": [872, 908, 911, 936, 949, 988]
+        }
+      ]
+    },
+    {
+      "id": "blue_karambit_reference",
+      "display_name": "Karambit gem reference patterns",
+      "item_family": "knife",
+      "match": {
+        "market_hash_contains_any": [
+          "Karambit | Doppler",
+          "Karambit | Gamma Doppler"
+        ],
+        "paint_indexes_any": [415, 416, 568]
+      },
+      "source": "user_sapphire_knife_screenshots_2026_06",
+      "reference_note": "Sapphire list is reused for Sapphire, Ruby, and Emerald gems. Only listed seeds are tracked.",
+      "tiers": [
+        {
+          "tier": "T1",
+          "label": "front_full_no_green_back_silk_green",
+          "seeds": [570, 573, 746, 829, 885, 899]
+        },
+        {
+          "tier": "T2",
+          "label": "front_full_no_green",
+          "seeds": [9, 95, 138, 298, 311, 357, 385, 400, 413, 436, 475, 489, 547, 569, 593, 604, 633, 658, 735, 760, 801, 804, 845, 866, 916, 921, 924, 962]
+        },
+        {
+          "tier": "T3+",
+          "label": "blade_no_green",
+          "seeds": [18, 45, 66, 88, 102, 111, 113, 118, 142, 157, 164, 176, 222, 227, 299, 315, 376, 421, 425, 528, 564, 579, 610, 641, 716, 783, 808, 811, 821, 878, 915, 933]
+        },
+        {
+          "tier": "T3+",
+          "label": "double_side_low_green",
+          "seeds": [31, 110, 114, 251, 280, 377, 417, 430, 508, 531, 615, 626, 653, 691, 723, 743, 749, 766, 792, 798, 799, 826, 836, 954, 988]
+        }
+      ]
+    },
+    {
+      "id": "nocts_all_patterns",
+      "display_name": "Sport Gloves Nocts tracked patterns",
+      "item_family": "gloves",
+      "match": {
+        "market_hash_contains_any": ["Sport Gloves | Nocts"]
+      },
+      "source": "user_nocts_screenshot_2026_06",
+      "reference_note": "Only listed Nocts seeds are tracked; unlisted seeds are not in file.",
+      "tiers": [
+        {
+          "tier": "IN",
+          "label": "double_black",
+          "seeds": [16, 30, 34, 39, 85, 93, 98, 120, 123, 136, 141, 147, 163, 166, 167, 176, 178, 185, 195, 206, 230, 235, 242, 244, 265, 267, 270, 277, 291, 310, 318, 351, 364, 402, 418, 424, 428, 450, 473, 486, 492, 507, 532, 544, 546, 562, 580, 583, 598, 619, 623, 625, 627, 640, 645, 647, 666, 673, 691, 693, 705, 714, 739, 805, 858, 866, 894, 903, 935, 945, 947, 960]
+        },
+        {
+          "tier": "IN",
+          "label": "double_black_triangle_clean",
+          "seeds": [39, 93, 120, 178, 265, 291, 310, 351, 402, 428, 450, 473, 486, 532, 544, 583, 645, 805, 866, 960]
+        }
+      ]
+    },
+    {
+      "id": "crimson_kimono_guide",
+      "display_name": "Crimson Kimono guide tiers",
+      "item_family": "gloves",
+      "match": {
+        "market_hash_contains_any": ["Specialist Gloves | Crimson Kimono"]
+      },
+      "source": "steam_crimson_kimono_guide_2881155935",
+      "reference_note": "Guide tiers are pattern based, not float based.",
+      "tiers": [
+        {
+          "tier": "T1",
+          "label": "guide_tier_1",
+          "seeds": [458, 515, 559, 560, 684, 692, 699, 866, 932],
+          "starred_seeds": [560, 684, 692]
+        },
+        {
+          "tier": "T2",
+          "label": "guide_tier_2",
+          "seeds": [6, 79, 80, 115, 208, 215, 241, 290, 330, 385, 402, 491, 498, 698, 721, 753, 841, 842, 866, 958, 968],
+          "starred_seeds": [80, 115, 208, 290, 385, 491, 498, 721, 753, 866]
+        },
+        {
+          "tier": "T3",
+          "label": "guide_tier_3",
+          "seeds": [26, 37, 52, 81, 91, 92, 102, 129, 130, 147, 152, 155, 182, 183, 184, 209, 224, 232, 233, 285, 305, 317, 329, 357, 394, 447, 467, 497, 516, 576, 587, 591, 592, 655, 656, 679, 731, 875, 881, 891, 892, 916, 930, 931, 952, 953, 954, 957, 973],
+          "starred_seeds": [81, 92, 129, 152, 233, 285, 305, 679]
+        },
+        {
+          "tier": "T4",
+          "label": "guide_tier_4",
+          "seeds": [1, 2, 3, 32, 36, 45, 62, 67, 71, 78, 90, 101, 122, 123, 151, 161, 162, 185, 205, 228, 237, 257, 279, 288, 306, 307, 308, 333, 334, 335, 347, 410, 440, 441, 442, 461, 462, 463, 556, 575, 577, 590, 601, 602, 613, 647, 657, 658, 732, 742, 748, 789, 914, 915, 923, 924, 925, 955, 956, 979, 985, 996],
+          "starred_seeds": [71, 122, 123, 151, 162, 237, 279, 463, 613, 657, 658]
+        },
+        {
+          "tier": "T5",
+          "label": "guide_tier_5",
+          "seeds": [24, 25, 47, 68, 72, 121, 164, 167, 168, 186, 187, 207, 212, 236, 250, 251, 260, 266, 269, 280, 289, 324, 325, 339, 348, 358, 365, 381, 397, 446, 466, 472, 485, 527, 545, 553, 598, 646, 663, 680, 685, 686, 709, 715, 718, 726, 727, 728, 749, 754, 788, 797, 845, 848, 885, 893, 906, 926, 933, 937, 940, 945, 976, 977, 978, 995]
+        }
+      ]
+    }
+  ]
+}

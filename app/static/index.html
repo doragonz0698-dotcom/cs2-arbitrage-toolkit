@@ -1,0 +1,1982 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CS2 Arbitrage Toolkit</title>
+  <style>
+    :root {
+      --bg: #eef2f8;
+      --side: #ffffff;
+      --panel: #ffffff;
+      --panel-2: #f7f9ff;
+      --line: #dfe6f2;
+      --line-soft: #edf1f7;
+      --text: #202636;
+      --muted: #687386;
+      --accent: #6857f4;
+      --accent-2: #2f7cf6;
+      --warn: #a36b04;
+      --bad: #c2414b;
+      --good: #16885a;
+      --shadow: 0 18px 45px rgba(35, 45, 80, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      letter-spacing: 0;
+    }
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+    }
+    .side-nav {
+      background: var(--side);
+      border-right: 1px solid var(--line);
+      box-shadow: 8px 0 28px rgba(47, 59, 90, .06);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 8;
+    }
+    .brand {
+      min-height: 72px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      background: linear-gradient(135deg, #526ff4, #8757e9);
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.42);
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      background: rgba(255,255,255,.16);
+    }
+    .brand-title { font-weight: 820; line-height: 1.1; }
+    .brand-subtitle { font-size: 12px; opacity: .82; margin-top: 2px; }
+    .nav-list { padding: 18px 10px; display: grid; gap: 8px; }
+    .nav-button {
+      min-height: 46px;
+      justify-content: flex-start;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: none;
+    }
+    .nav-button:hover { background: #f4f6fb; color: var(--text); }
+    .nav-button.active {
+      color: #fff;
+      background: linear-gradient(135deg, #5d63f1, #7c4feb);
+      box-shadow: 0 10px 24px rgba(105, 87, 244, .24);
+    }
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      background: rgba(104, 87, 244, .11);
+    }
+    .nav-button.active .nav-icon { background: rgba(255,255,255,.18); }
+    .side-footer {
+      margin-top: auto;
+      padding: 14px 16px 18px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      border-top: 1px solid var(--line-soft);
+    }
+    .main-area { min-width: 0; }
+    header {
+      min-height: 64px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(255, 255, 255, .88);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 760; }
+    .version { color: var(--muted); font-size: 12px; margin-left: 8px; font-weight: 520; }
+    main { min-height: calc(100vh - 64px); }
+    .app-view { display: none; grid-template-columns: 380px minmax(0, 1fr); }
+    .app-view.active { display: grid; }
+    .top-right { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+    .read-only-badge {
+      border: 1px solid #d9ddff;
+      color: var(--accent);
+      background: #f4f2ff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 760;
+    }
+    aside {
+      background: var(--side);
+      border-right: 1px solid var(--line);
+      padding: 16px;
+      overflow: auto;
+      max-height: calc(100vh - 64px);
+      position: sticky;
+      top: 64px;
+    }
+    .workspace { padding: 18px; min-width: 0; }
+    .section { border-bottom: 1px solid var(--line-soft); padding-bottom: 14px; margin-bottom: 14px; }
+    .section:last-child { border-bottom: 0; }
+    h2 { margin: 0 0 10px; font-size: 14px; font-weight: 760; }
+    label { display: block; color: var(--muted); font-size: 12px; margin: 9px 0 5px; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fbfcff;
+      color: var(--text);
+      padding: 8px 9px;
+      font-size: 13px;
+      outline: none;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-2); }
+    button {
+      min-height: 36px;
+      border: 1px solid #d6deec;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 10px;
+      font-weight: 720;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { background: #f3f6fb; }
+    button.primary { background: #159160; border-color: #159160; color: #fff; box-shadow: 0 8px 18px rgba(21, 145, 96, .18); }
+    button.primary:hover { background: #128354; }
+    button.blue { background: #2f7cf6; border-color: #2f7cf6; color: #fff; }
+    button.ai { background: #6c55ea; border-color: #6c55ea; color: #fff; }
+    button.ghost { background: transparent; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .toolbar {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .toolbar .left { min-width: 0; }
+    .status { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .candidate-band { margin-bottom: 12px; }
+    .candidate-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 10px; }
+    .candidate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .candidate, .listing {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 12px;
+      min-width: 0;
+      box-shadow: 0 10px 28px rgba(35, 45, 80, .06);
+    }
+    .candidate.active { border-color: var(--accent); }
+    .listing {
+      display: grid;
+      grid-template-columns: 116px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .listing.no-image { grid-template-columns: 1fr; }
+    .listing-media {
+      width: 116px;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: linear-gradient(160deg, #f8faff, #eef3fb);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .listing-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 7px;
+    }
+    .listing-body { min-width: 0; }
+    .candidate-title, .listing-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      min-width: 0;
+    }
+    .name { font-weight: 780; overflow-wrap: anywhere; }
+    .price { color: var(--accent-2); font-size: 20px; font-weight: 820; white-space: nowrap; }
+    .small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: #495268;
+      font-size: 12px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      background: #f8faff;
+    }
+    .pill.good { border-color: #bfebd4; color: var(--good); background: #f0fbf5; }
+    .pill.warn { border-color: #f1d595; color: var(--warn); background: #fff8e8; }
+    .pill.bad { border-color: #f2c4c8; color: var(--bad); background: #fff2f3; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .metric {
+      background: #f8faff;
+      border: 1px solid var(--line-soft);
+      border-radius: 6px;
+      padding: 8px;
+      min-height: 58px;
+    }
+    .metric .k { color: var(--muted); font-size: 11px; }
+    .metric .v { margin-top: 4px; font-weight: 760; font-size: 13px; overflow-wrap: anywhere; }
+    .result {
+      margin-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 10px;
+      color: #414b5f;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .agent-panel {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .agent-view { grid-template-columns: 1fr; }
+    .agent-chat-page { display: block; }
+    .agent-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      height: calc(100vh - 100px);
+      min-height: 620px;
+    }
+    .agent-panel.full {
+      margin-bottom: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .agent-results-panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .agent-results-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .agent-results-scroll { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
+    .agent-results-panel .cards { grid-template-columns: 1fr; }
+    .agent-results-panel .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .agent-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .agent-log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-height: 220px;
+      padding: 4px 2px;
+      overflow: auto;
+    }
+    .agent-msg {
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 5px 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      line-height: 1.35;
+      background: #f8faff;
+      max-width: min(620px, 72%);
+      width: fit-content;
+      min-width: 0;
+    }
+    .agent-msg > div {
+      max-width: 100%;
+    }
+    .agent-msg.user {
+      align-self: flex-end;
+      border-color: #ddd6fe;
+      background: #f1edff;
+      max-width: min(520px, 62%);
+    }
+    .agent-msg.assistant {
+      align-self: flex-start;
+      border-color: #dce4ef;
+      background: #ffffff;
+      max-width: min(720px, 88%);
+    }
+    .agent-msg.system {
+      align-self: center;
+      border-color: #f1d595;
+      color: var(--warn);
+      background: #fff8e8;
+      max-width: min(720px, 90%);
+    }
+    .agent-feedback {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid #eef2f8;
+    }
+    .agent-feedback button {
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #51617a;
+      background: #f8fbff;
+    }
+    .agent-feedback button.marked {
+      border-color: #a7f3d0;
+      color: #047857;
+      background: #ecfdf5;
+    }
+    .agent-composer {
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+      padding: 8px;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .composer-controls {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 74px 74px;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .composer-controls label { margin: 0; }
+    .composer-controls span { display: block; margin-bottom: 2px; color: var(--muted); font-size: 10px; }
+    .composer-controls select,
+    .composer-controls input { min-height: 30px; padding: 5px 7px; }
+    .agent-composer.dragging {
+      border-color: var(--accent);
+      background: #f5f2ff;
+      box-shadow: 0 0 0 3px rgba(104, 87, 244, .12);
+    }
+    .agent-composer textarea {
+      min-height: 68px;
+      max-height: 150px;
+      resize: vertical;
+      border: 0;
+      background: transparent;
+      padding: 5px 4px 7px;
+      box-shadow: none;
+    }
+    .agent-composer textarea:focus { border-color: transparent; }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 5px;
+    }
+    .composer-left, .composer-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .agent-image-info {
+      color: var(--muted);
+      font-size: 12px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hidden-file { display: none; }
+    button.icon-btn {
+      min-height: 28px;
+      width: 32px;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+    }
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      padding: 24px;
+      text-align: center;
+      background: #fbfcff;
+    }
+    .good-text { color: var(--good); }
+    .bad-text { color: var(--bad); }
+    .warn-text { color: var(--warn); }
+    a { color: var(--accent-2); text-decoration: none; }
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .side-nav { position: static; height: auto; }
+      .nav-list { grid-template-columns: 1fr 1fr; }
+      .side-footer { display: none; }
+      .app-view, .agent-view { grid-template-columns: 1fr; }
+      .agent-split { grid-template-columns: 1fr; height: auto; min-height: 0; }
+      .agent-panel.full, .agent-results-panel { min-height: 520px; }
+      aside { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .cards { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .nav-list { grid-template-columns: 1fr; }
+      .listing { grid-template-columns: 92px minmax(0, 1fr); }
+      .listing-media { width: 92px; }
+      .composer-controls { grid-template-columns: 1fr 1fr; }
+      .row, .row3, .inline { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+<nav class="side-nav" aria-label="主导航">
+  <div class="brand">
+    <div class="brand-icon">CS</div>
+    <div>
+      <div class="brand-title">CS2 Toolkit</div>
+      <div class="brand-subtitle">本地找货助手</div>
+    </div>
+  </div>
+  <div class="nav-list" role="tablist">
+    <button class="nav-button active" data-view="manual" type="button">
+      <span class="nav-icon">找</span>
+      <span>找货</span>
+    </button>
+    <button class="nav-button" data-view="agent" type="button">
+      <span class="nav-icon">AI</span>
+      <span>AI 助手</span>
+    </button>
+  </div>
+  <div class="side-footer">
+    本地价格、模板和截图分析。
+  </div>
+</nav>
+
+<div class="main-area">
+<header>
+  <div>
+    <h1>CS2 Arbitrage Toolkit <span class="version">v0.15</span></h1>
+    <div class="small">本地找货工作台</div>
+  </div>
+  <div class="top-right">
+    <span class="read-only-badge">本地</span>
+    <div class="small" id="topStatus">等待操作</div>
+  </div>
+</header>
+
+<main id="manualView" class="app-view active">
+  <aside>
+    <div class="section">
+      <h2>搜索</h2>
+      <label>X-Tool-Key</label>
+      <input id="toolKey" value="change-me-long-random-string" />
+      <label>自然语言</label>
+      <div class="inline">
+        <input id="quickSearch" placeholder="蝶刀翡翠 / 渐变爪 / 和服 / kimono" />
+        <button class="primary" id="resolveBtn" type="button">自动搜索</button>
+      </div>
+      <label>Market hash name</label>
+      <input id="marketHash" value="★ Butterfly Knife | Gamma Doppler (Factory New)" />
+      <div class="row3">
+        <div>
+          <label>类型</label>
+          <select id="listingType">
+            <option value="any">any</option>
+            <option value="buy_now">buy_now</option>
+            <option value="auction">auction</option>
+          </select>
+        </div>
+        <div>
+          <label>排序</label>
+          <select id="sortBy">
+            <option value="lowest_price">lowest_price</option>
+            <option value="best_deal">best_deal</option>
+            <option value="highest_price">highest_price</option>
+            <option value="most_recent">most_recent</option>
+          </select>
+        </div>
+        <div>
+          <label>数量</label>
+          <input id="limit" type="number" min="1" max="50" value="50" />
+        </div>
+      </div>
+      <div class="row">
+        <div><label>最高 USD</label><input id="maxPrice" type="number" step="0.01" /></div>
+        <div><label>最高磨损</label><input id="maxFloat" type="number" step="0.0001" /></div>
+      </div>
+      <div class="row">
+        <div><label>paint index</label><input id="paintIndex" type="number" placeholder="568" /></div>
+        <div><label>paint seed</label><input id="paintSeed" type="number" /></div>
+      </div>
+      <div class="row">
+        <div><label>phase contains</label><input id="phaseFilter" placeholder="Emerald / Phase 2" /></div>
+        <div><label>卖家成交数</label><input id="minTrades" type="number" min="0" value="0" /></div>
+      </div>
+      <div class="actions">
+        <button class="blue" id="scanBtn" type="button">扫描当前条件</button>
+        <button class="primary" id="bidScanBtn" type="button">4小时 Bid</button>
+        <button class="ghost" id="clearBtn" type="button">清空结果</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>参考价</h2>
+      <div class="row">
+        <div>
+          <label>CSQAQ</label>
+          <select id="csqaqMode">
+            <option value="direct">direct</option>
+            <option value="cache">local cache</option>
+            <option value="off">off</option>
+          </select>
+        </div>
+        <div>
+          <label>扫描后补价</label>
+          <select id="autoCsqaq">
+            <option value="yes">yes</option>
+            <option value="no">no</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="csqaqBtn" type="button">补当前价格</button>
+        <button id="csqaqStatusBtn" type="button">状态</button>
+      </div>
+      <div id="csqaqInfo" class="small" style="margin-top:8px"></div>
+    </div>
+
+    <div class="section">
+      <h2>计算</h2>
+      <div class="row">
+        <div>
+          <label>USD/CNY</label>
+          <div class="inline">
+            <input id="usdCny" type="number" step="0.001" value="6.80" />
+            <button id="fxBtn" type="button">刷新</button>
+          </div>
+        </div>
+        <div>
+          <label>资金</label>
+          <select id="fundingMode">
+            <option value="balance">balance</option>
+            <option value="ach">ACH</option>
+            <option value="credit_card">credit card</option>
+            <option value="custom">custom</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>入金费率</label><input id="depositFee" type="number" step="0.001" placeholder="默认" /></div>
+        <div><label>固定 USD</label><input id="depositFixed" type="number" step="0.01" placeholder="默认" /></div>
+      </div>
+      <div class="row">
+        <div><label>BUFF 挂</label><input id="buffSell" type="number" step="0.01" placeholder="auto" /></div>
+        <div><label>BUFF 求</label><input id="buffBuy" type="number" step="0.01" placeholder="auto" /></div>
+      </div>
+      <div class="row">
+        <div><label>悠悠挂</label><input id="yyypSell" type="number" step="0.01" placeholder="auto" /></div>
+        <div><label>悠悠求</label><input id="yyypBuy" type="number" step="0.01" placeholder="auto" /></div>
+      </div>
+      <div class="row3">
+        <div><label>BUFF fee</label><input id="buffFee" type="number" step="0.001" value="0.01" /></div>
+        <div><label>悠悠 fee</label><input id="yyypFee" type="number" step="0.001" value="0.01" /></div>
+        <div><label>持有天数</label><input id="holdDays" type="number" value="7" /></div>
+      </div>
+      <div class="row">
+        <div><label>Bid窗口(小时)</label><input id="bidHours" type="number" step="0.5" min="0.5" value="4" /></div>
+        <div><label>Bid目标ROI</label><input id="bidTargetRoi" type="number" step="0.005" min="0" value="0.03" /></div>
+      </div>
+    </div>
+
+    <div class="section" style="display:none">
+      <h2>GPT</h2>
+      <div class="row">
+        <div>
+          <label>搜索</label>
+          <select id="searchMode">
+            <option value="brave">brave</option>
+            <option value="none">none</option>
+            <option value="hybrid">hybrid</option>
+            <option value="openai_web">openai_web</option>
+          </select>
+        </div>
+        <div><label>Top N</label><input id="topN" type="number" min="1" max="10" value="3" /></div>
+      </div>
+      <label>限定域名</label>
+      <input id="allowedDomains" value="steamcommunity.com,csgoskins.gg,priceempire.com" />
+      <label>搜索词</label>
+      <input id="searchQuery" placeholder="留空自动生成" />
+      <label>问题</label>
+      <textarea id="question">这条值不值得接？给最高可接价、建议挂价、急出价、撤退条件。</textarea>
+      <label>补充</label>
+      <textarea id="extraContext"></textarea>
+    </div>
+  </aside>
+
+  <section class="workspace">
+    <div class="toolbar">
+      <div class="left">
+        <div class="status" id="status">等待识别或扫描。</div>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="primary" id="bulkCalcBtn" type="button">批量算全部</button>
+        <button id="sortProfitBtn" type="button">按净利排序</button>
+        <button id="sortRoiBtn" type="button">按 ROI 排序</button>
+        <button class="ai" id="analyzeTopBtn" type="button" style="display:none">只分析 Top N</button>
+      </div>
+    </div>
+    <div id="candidateMount"></div>
+    <div class="cards" id="cards">
+      <div class="empty">还没有列表。</div>
+    </div>
+  </section>
+</main>
+
+<main id="agentView" class="app-view agent-view">
+  <section class="workspace agent-chat-page">
+    <div class="agent-split">
+      <div class="agent-panel full">
+        <div class="agent-bar">
+          <div>
+            <strong>AI 助手</strong>
+            <span class="small" id="agentModeBadge">API</span>
+          </div>
+          <div class="small">截图分析 / 同款扫描 / 模板</div>
+        </div>
+        <div class="agent-log" id="agentLog">
+          <div class="empty">可以上传 CSFloat 截图，或直接说要扫描什么。</div>
+        </div>
+        <div class="agent-composer" id="agentComposer">
+          <div class="composer-controls">
+            <label><span>模式</span><select id="agentMode">
+              <option value="api">API</option>
+              <option value="codex_bridge">Codex Bridge</option>
+            </select></label>
+            <label><span>CSQAQ</span><select id="agentUseCsqaq">
+              <option value="yes">yes</option>
+              <option value="no">no</option>
+            </select></label>
+            <label><span>深度</span><input id="agentScanDepth" type="number" min="1" max="50" value="15" /></label>
+            <label><span>返回</span><input id="agentMaxCandidates" type="number" min="1" max="50" value="12" /></label>
+          </div>
+          <input id="agentImage" class="hidden-file" type="file" accept="image/png,image/jpeg,image/webp" />
+          <textarea id="agentPrompt" placeholder="问这条值不值，或把 CSFloat 截图拖到这里"></textarea>
+          <div class="composer-footer">
+            <div class="composer-left">
+              <button class="ghost icon-btn" id="agentImageBtn" type="button" title="选择图片">图</button>
+              <div id="agentImageInfo" class="agent-image-info">可拖拽/粘贴截图</div>
+            </div>
+            <div class="composer-actions">
+              <button class="ghost" id="agentClearBtn" type="button">清空</button>
+              <button class="ai" id="agentSendBtn" type="button">发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="agent-panel agent-results-panel">
+        <div class="agent-results-head">
+          <div>
+            <strong>候选清单</strong>
+            <div class="status" id="agentStatus">等待 AI 指令。</div>
+          </div>
+          <div class="actions" style="margin-top:0">
+            <button class="primary" id="agentImportBtn" type="button">导入手动清单</button>
+            <button id="agentToManualBtn" type="button">打开手动找货</button>
+          </div>
+        </div>
+        <div class="agent-results-scroll">
+          <div class="cards" id="agentCards">
+            <div class="empty">AI 分析出的候选会显示在这里。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+</div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { candidates: [], rows: [], agentRows: [], selectedCandidate: null, agentMessages: [] };
+let agentImageDataUrl = null;
+const savedFields = [
+  'toolKey','quickSearch','marketHash','listingType','sortBy','limit','maxPrice','maxFloat','paintIndex','paintSeed',
+  'phaseFilter','minTrades','csqaqMode','autoCsqaq','usdCny','fundingMode','depositFee','depositFixed','buffSell',
+  'buffBuy','yyypSell','yyypBuy','buffFee','yyypFee','holdDays','searchMode','topN','allowedDomains','searchQuery',
+  'question','extraContext','agentMode','agentUseCsqaq','agentScanDepth','agentMaxCandidates','agentPrompt'
+];
+for (const id of savedFields) {
+  const stored = localStorage.getItem('cs2_' + id);
+  if (stored !== null && $(id)) $(id).value = stored;
+  if ($(id)) $(id).addEventListener('input', () => localStorage.setItem('cs2_' + id, $(id).value));
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+}
+function num(id) {
+  const value = ($(id)?.value || '').trim();
+  return value === '' ? null : Number(value);
+}
+function fmtCny(value) {
+  return Number.isFinite(Number(value)) ? '¥' + Number(value).toLocaleString('zh-CN', {maximumFractionDigits: 0}) : '-';
+}
+function fmtUsd(value) {
+  return Number.isFinite(Number(value)) ? '$' + Number(value).toLocaleString('en-US', {maximumFractionDigits: 2}) : '-';
+}
+function headers(json = false) {
+  const out = {'X-Tool-Key': $('toolKey').value};
+  if (json) out['Content-Type'] = 'application/json';
+  return out;
+}
+async function fetchJson(url, opts = {}) {
+  const response = await fetch(url, opts);
+  const text = await response.text();
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error(text || response.statusText); }
+  if (!response.ok) throw new Error(data.detail || JSON.stringify(data));
+  return data;
+}
+function setStatus(text, cls = '') {
+  const html = `<span class="${cls}">${esc(text)}</span>`;
+  const agentActive = $('agentView')?.classList.contains('active');
+  if (agentActive && $('agentStatus')) $('agentStatus').innerHTML = html;
+  if (!agentActive && $('status')) $('status').innerHTML = html;
+  $('topStatus').textContent = text;
+}
+function switchView(view) {
+  const manual = view === 'manual';
+  $('manualView').classList.toggle('active', manual);
+  $('agentView').classList.toggle('active', !manual);
+  document.querySelectorAll('.nav-button').forEach((button) => {
+    button.classList.toggle('active', button.dataset.view === view);
+  });
+  localStorage.setItem('cs2_activeView', view);
+}
+function renderAgentLog() {
+  const mount = $('agentLog');
+  if (!state.agentMessages.length) {
+    mount.innerHTML = '<div class="empty">可以上传 CSFloat 截图，或让助手扫描今天候选。</div>';
+    return;
+  }
+  mount.innerHTML = state.agentMessages.map((msg, index) => `
+    <div class="agent-msg ${esc(msg.role)}" data-msg-index="${index}">
+      <div>${esc(msg.text)}</div>
+      ${msg.role === 'assistant' ? `
+        <div class="agent-feedback">
+          <button data-agent-feedback="good" class="${msg.feedback === 'good' ? 'marked' : ''}" type="button">有用</button>
+          <button data-agent-feedback="wrong_route" class="${msg.feedback === 'wrong_route' ? 'marked' : ''}" type="button">不该搜索</button>
+          <button data-agent-feedback="wrong_math" class="${msg.feedback === 'wrong_math' ? 'marked' : ''}" type="button">数字错</button>
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
+  mount.scrollTop = mount.scrollHeight;
+}
+function addAgentMessage(role, text) {
+  state.agentMessages.push({role, text});
+  renderAgentLog();
+}
+function previousUserMessageText(index) {
+  for (let i = index - 1; i >= 0; i--) {
+    if (state.agentMessages[i]?.role === 'user') return state.agentMessages[i].text || '';
+  }
+  return '';
+}
+async function sendAgentFeedback(index, rating) {
+  const msg = state.agentMessages[index];
+  if (!msg || msg.role !== 'assistant') return;
+  msg.feedback = rating;
+  renderAgentLog();
+  const payload = {
+    rating,
+    user_message: previousUserMessageText(index),
+    assistant_answer: msg.text || '',
+    history: agentHistoryPayload(),
+    context_rows: agentContextRowsPayload(state.agentRows),
+    context_settings: agentContextSettingsPayload()
+  };
+  try {
+    const result = await fetchJson('/api/v1/agent/feedback', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify(payload)
+    });
+    const learned = result.learned_context_phrase ? '，这句话以后会按上下文处理' : '';
+    setStatus(`反馈已记录${learned}。`, 'good-text');
+  } catch (err) {
+    setStatus(err.message, 'bad-text');
+  }
+}
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('file read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+async function handleAgentImage(event) {
+  const file = event.target.files && event.target.files[0];
+  await setAgentImage(file);
+}
+function clearAgentImage() {
+  agentImageDataUrl = null;
+  if ($('agentImage')) $('agentImage').value = '';
+  if ($('agentImageInfo')) $('agentImageInfo').textContent = '可拖拽/粘贴截图';
+}
+async function setAgentImage(file) {
+  agentImageDataUrl = null;
+  if (!file) {
+    clearAgentImage();
+    return false;
+  }
+  if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+    $('agentImageInfo').innerHTML = '<span class="bad-text">只支持 png/jpg/webp</span>';
+    if ($('agentImage')) $('agentImage').value = '';
+    return false;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    $('agentImageInfo').innerHTML = '<span class="bad-text">图片太大，请裁剪后再上传</span>';
+    if ($('agentImage')) $('agentImage').value = '';
+    return false;
+  }
+  $('agentImageInfo').textContent = '读取图片中...';
+  try {
+    agentImageDataUrl = await fileToDataUrl(file);
+    $('agentImageInfo').textContent = `已附加 ${file.name} / ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+    return true;
+  } catch (err) {
+    $('agentImageInfo').innerHTML = `<span class="bad-text">${esc(err.message)}</span>`;
+    return false;
+  }
+}
+function imageFileFromTransfer(transfer) {
+  const files = [...(transfer?.files || [])];
+  const fromFiles = files.find((file) => /^image\/(png|jpeg|webp)$/i.test(file.type));
+  if (fromFiles) return fromFiles;
+  const items = [...(transfer?.items || [])];
+  for (const item of items) {
+    if (item.kind === 'file' && /^image\/(png|jpeg|webp)$/i.test(item.type)) {
+      return item.getAsFile();
+    }
+  }
+  return null;
+}
+function applyAgentExtracted(extracted, options = {}) {
+  if (!extracted) return;
+  if (!options.syncManual) return;
+  if (extracted.market_hash_name) $('marketHash').value = extracted.market_hash_name;
+  if (extracted.paint_index != null) $('paintIndex').value = extracted.paint_index;
+  if (extracted.paint_seed != null) $('paintSeed').value = extracted.paint_seed;
+  for (const id of ['marketHash','paintIndex','paintSeed']) {
+    if ($(id)) localStorage.setItem('cs2_' + id, $(id).value);
+  }
+}
+function agentHistoryPayload() {
+  return state.agentMessages.slice(-8).map((msg) => ({
+    role: msg.role,
+    text: String(msg.text || '').slice(0, 1200)
+  }));
+}
+function agentContextRowsPayload(rows = state.agentRows) {
+  return rows.slice(0, 10).map((row) => ({
+    listing_id: row.listing_id,
+    type: row.type,
+    market_hash_name: row.market_hash_name,
+    price_usd: row.price_usd,
+    float_value: row.float_value,
+    paint_seed: row.paint_seed,
+    paint_index: row.paint_index,
+    phase: phaseOf(row),
+    image_url: row.image_url,
+    url: row.url,
+    raw: row.raw,
+    pattern: row.pattern,
+    _calc: row._calc,
+    _is_uploaded_target: !!row._is_uploaded_target
+  }));
+}
+function agentContextSettingsPayload() {
+  return {
+    usd_cny: num('usdCny') ?? 6.8,
+    funding_mode: $('fundingMode')?.value || 'balance',
+    deposit_fee_rate: num('depositFee'),
+    deposit_fixed_usd: num('depositFixed'),
+    buff_fee: num('buffFee') ?? 0.01,
+    yyyp_fee: num('yyypFee') ?? 0.01,
+    hold_days: num('holdDays') ?? 7
+  };
+}
+function activeAgentContextRows() {
+  if (state.agentRows.length) return state.agentRows;
+  return [];
+}
+async function runAgentWithContext(message, contextRows = state.agentRows, imageDataUrl = null, options = {}) {
+  const mode = $('agentMode').value;
+  $('agentModeBadge').textContent = mode === 'codex_bridge' ? 'Codex Bridge' : 'API';
+  addAgentMessage('user', message || '（上传截图）');
+  setStatus('AI 助手处理中...');
+  try {
+    const payload = {
+      message,
+      mode,
+      image_data_url: imageDataUrl,
+      history: agentHistoryPayload(),
+      context_rows: agentContextRowsPayload(contextRows),
+      context_only: !!options.contextOnly,
+      context_settings: agentContextSettingsPayload(),
+      max_candidates: Math.max(1, Math.min(50, Math.trunc(num('agentMaxCandidates') || 12))),
+      scan_depth: Math.max(1, Math.min(50, Math.trunc(num('agentScanDepth') || 15))),
+      use_csqaq: $('agentUseCsqaq').value === 'yes'
+    };
+    const result = await fetchJson('/api/v1/agent/chat', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify(payload)
+    });
+    applyAgentExtracted(result.extracted, {syncManual: !!options.syncManual});
+    addAgentMessage('assistant', result.answer || '没有返回分析。');
+    if (Array.isArray(result.rows) && result.rows.length) {
+      state.agentRows = result.rows.map((row, index) => ({...row, _rowId: row._rowId || row.listing_id || `agent-${Date.now()}-${index}`}));
+      renderCards('agentCards', state.agentRows);
+      setStatus(`AI 助手完成，生成 ${state.agentRows.length} 条候选。`, 'good-text');
+    } else {
+      setStatus('AI 助手完成。', result.warnings?.length ? 'warn-text' : 'good-text');
+    }
+  } catch (err) {
+    addAgentMessage('system', err.message);
+    setStatus(err.message, 'bad-text');
+  }
+}
+async function sendAgent() {
+  const message = $('agentPrompt').value.trim();
+  if (!message && !agentImageDataUrl) {
+    setStatus('先输入指令或上传截图。', 'warn-text');
+    return;
+  }
+  await runAgentWithContext(message, activeAgentContextRows(), agentImageDataUrl);
+  $('agentPrompt').value = '';
+  localStorage.setItem('cs2_agentPrompt', '');
+  clearAgentImage();
+}
+function rowToAgentMessage(row) {
+  const parts = [
+    `同款扫描并分析这条：${row.market_hash_name || '-'}`,
+    `CSFloat ${fmtUsd(row.price_usd)} / 类型 ${row.type || '-'} / float ${row.float_value ?? '-'} / seed ${row.paint_seed ?? '-'} / index ${row.paint_index ?? '-'} / phase ${phaseOf(row) || '-'}`
+  ];
+  const note = priceNote(row);
+  if (note) parts.push(`注意：${note}`);
+  if (row.pattern?.best?.tier) parts.push(`模板：${row.pattern.best.tier}${row.pattern.best.tier_label ? ' / ' + row.pattern.best.tier_label : ''}`);
+  parts.push('只分析这条和当前候选：给结论、最高可接价区间、风险点，不要重新搜索。');
+  return parts.join('\n');
+}
+async function analyzeRowInAgent(rowId, rows = state.rows) {
+  const row = rows.find((item) => item._rowId === rowId);
+  if (!row) return;
+  const target = {...row, _is_uploaded_target: true, _rowId: row._rowId || row.listing_id || `agent-target-${Date.now()}`};
+  const peers = rows
+    .filter((item) => item !== row && item.market_hash_name === row.market_hash_name)
+    .slice(0, 9)
+    .map((item) => ({...item, _is_uploaded_target: false}));
+  state.agentRows = [target, ...peers];
+  renderCards('agentCards', state.agentRows);
+  switchView('agent');
+  await runAgentWithContext(rowToAgentMessage(target), state.agentRows, null, {contextOnly: true});
+}
+function importAgentRows() {
+  if (!state.agentRows.length) {
+    setStatus('AI 页还没有可导入的候选。', 'warn-text');
+    return;
+  }
+  state.rows = state.agentRows.map((row, index) => ({...row, _rowId: row._rowId || row.listing_id || `agent-import-${Date.now()}-${index}`}));
+  renderCards('cards', state.rows);
+  switchView('manual');
+  setStatus(`已导入 ${state.rows.length} 条 AI 候选到手动清单。`, 'good-text');
+}
+function phaseFromPaintIndex(value) {
+  const index = Number(value);
+  const map = {
+    415: 'Ruby',
+    416: 'Sapphire',
+    417: 'Black Pearl',
+    418: 'Phase 1',
+    419: 'Phase 2',
+    420: 'Phase 3',
+    421: 'Phase 4',
+    568: 'Emerald',
+    569: 'Phase 1',
+    570: 'Phase 2',
+    571: 'Phase 3',
+    572: 'Phase 4'
+  };
+  return map[index] || '';
+}
+function paintIndexForPhase(marketHashName, phase) {
+  const text = String(phase || '').toLowerCase().replace(/\s+/g, '');
+  const market = String(marketHashName || '').toLowerCase();
+  const gamma = market.includes('gamma doppler');
+  const doppler = market.includes('doppler') && !gamma;
+  if (text === 'emerald') return 568;
+  if (text === 'ruby') return 415;
+  if (text === 'sapphire') return 416;
+  if (text === 'blackpearl') return 417;
+  const match = text.match(/(?:phase|p)([1-4])/);
+  if (!match) return '';
+  const number = Number(match[1]);
+  if (gamma) return 568 + number;
+  if (doppler) return 417 + number;
+  return '';
+}
+function phaseOf(row) {
+  return row?.phase || row?.raw?.item?.phase || phaseFromPaintIndex(row?.paint_index) || '';
+}
+function phaseForCandidate(candidate) {
+  return candidate?.phase_contains || phaseFromPaintIndex(candidate?.paint_index) || '';
+}
+function paintIndexForCandidate(candidate) {
+  return candidate?.paint_index ?? paintIndexForPhase(candidate?.market_hash_name, phaseForCandidate(candidate)) ?? '';
+}
+function normalizedPhaseText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/phase\s*([1-4])/g, 'p$1')
+    .replace(/\s+/g, '');
+}
+function phaseMatches(row, filterText) {
+  const wanted = normalizedPhaseText(filterText);
+  if (!wanted) return true;
+  const actual = normalizedPhaseText(phaseOf(row));
+  if (actual && actual.includes(wanted)) return true;
+  const indexPhase = normalizedPhaseText(phaseFromPaintIndex(row?.paint_index));
+  return !!indexPhase && indexPhase.includes(wanted);
+}
+function descriptionOf(row) {
+  return row?.description || row?.raw?.item?.description || '';
+}
+function listingImageUrl(row) {
+  const item = row?.raw?.item || {};
+  const value = row?.image_url || item.image_url || item.image || item.icon_url_large || item.icon_url || '';
+  if (!value) return '';
+  const text = String(value).trim();
+  if (!text) return '';
+  return /^https?:\/\//i.test(text) ? text : `https://community.cloudflare.steamstatic.com/economy/image/${text}`;
+}
+function fadeInfo(row) {
+  const rawFade = row?.raw?.item?.fade || {};
+  const percentage = Number(row?.fade_percentage ?? rawFade.percentage);
+  if (!Number.isFinite(percentage) || percentage <= 0) return null;
+  const rank = row?.fade_rank ?? rawFade.rank ?? null;
+  return {
+    percentage,
+    rank,
+    label: `fade ${percentage.toFixed(2)}%${rank ? ` #${rank}` : ''}`
+  };
+}
+function allowedDomains() {
+  return $('allowedDomains').value.split(',').map((x) => x.trim()).filter(Boolean);
+}
+
+function renderCandidates(result = null) {
+  const mount = $('candidateMount');
+  const candidates = state.candidates || [];
+  if (!candidates.length) {
+    mount.innerHTML = result?.warning ? `<div class="empty warn-text">${esc(result.warning)}</div>` : '';
+    return;
+  }
+  const warning = result?.warning ? `<span class="warn-text">${esc(result.warning)}</span>` : '';
+  mount.innerHTML = `
+    <div class="candidate-band">
+      <div class="candidate-head">
+        <div>
+          <strong>Resolver 候选</strong>
+          <span class="small"> ${esc(result?.resolver || '')} ${result?.needs_clarification ? '需要选择' : ''}</span>
+        </div>
+        <div class="small">${warning}</div>
+      </div>
+      <div class="candidate-grid">
+        ${candidates.map((c, i) => `
+          <div class="candidate ${state.selectedCandidate === i ? 'active' : ''}">
+            <div class="candidate-title">
+              <div>
+                <div class="name">${esc(c.label || c.market_hash_name)}</div>
+                <div class="small">${esc(c.market_hash_name)}</div>
+              </div>
+              <span class="pill ${Number(c.confidence) >= 0.8 ? 'good' : 'warn'}">${Math.round(Number(c.confidence || 0) * 100)}%</span>
+            </div>
+            <div class="pill-row">
+              <span class="pill">${esc(c.item_family || '-')}</span>
+              <span class="pill">${esc(c.wear || '-')}</span>
+              <span class="pill">index ${esc(paintIndexForCandidate(c) || '-')}</span>
+              <span class="pill">phase ${esc(phaseForCandidate(c) || '-')}</span>
+            </div>
+            <div class="small" style="margin-top:8px">${esc(c.reason || '')}</div>
+            <div class="actions">
+              <button data-candidate="${i}" data-action="use-candidate" type="button">选用</button>
+              <button class="primary" data-candidate="${i}" data-action="scan-candidate" type="button">选用并扫描</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function applyCandidate(index) {
+  const c = state.candidates[index];
+  if (!c) return;
+  state.selectedCandidate = index;
+  $('marketHash').value = c.market_hash_name || '';
+  $('listingType').value = c.listing_type || 'any';
+  $('sortBy').value = c.sort_by || 'lowest_price';
+  $('limit').value = c.limit || 50;
+  $('paintIndex').value = paintIndexForCandidate(c);
+  $('paintSeed').value = c.paint_seed ?? '';
+  $('phaseFilter').value = phaseForCandidate(c);
+  for (const id of ['marketHash','listingType','sortBy','limit','paintIndex','paintSeed','phaseFilter']) {
+    localStorage.setItem('cs2_' + id, $(id).value);
+  }
+  renderCandidates({resolver: 'selected'});
+}
+
+function autoCandidateIndex(result) {
+  const candidates = result?.candidates || [];
+  if (!candidates.length) return null;
+  if (candidates.length === 1) return 0;
+  const firstConfidence = Number(candidates[0]?.confidence || 0);
+  const secondConfidence = Number(candidates[1]?.confidence || 0);
+  if (!result?.needs_clarification && firstConfidence >= 0.68) return 0;
+  if (firstConfidence >= 0.88 && firstConfidence - secondConfidence >= 0.18) return 0;
+  return null;
+}
+
+async function resolveSearch(autoScan = false) {
+  const q = $('quickSearch').value.trim();
+  if (!q) {
+    setStatus('先输入查询。', 'warn-text');
+    return;
+  }
+  setStatus(autoScan ? '本地识别并准备扫描...' : '本地 resolver 识别中...');
+  try {
+    const params = new URLSearchParams({q});
+    const result = await fetchJson('/api/v1/csfloat/resolve-search?' + params.toString(), {headers: headers()});
+    state.candidates = result.candidates || [];
+    state.selectedCandidate = null;
+    renderCandidates(result);
+    const index = autoScan ? autoCandidateIndex(result) : null;
+    if (index !== null) {
+      applyCandidate(index);
+      setStatus('已自动选择最高可信候选，开始扫描 CSFloat...');
+      await scanCurrent();
+      return;
+    }
+    const note = result.needs_clarification ? '请选择候选。' : `识别到 ${state.candidates.length} 个候选。`;
+    setStatus(note + (result.warning ? ' ' + result.warning : ''), result.warning ? 'warn-text' : 'good-text');
+  } catch (err) {
+    setStatus(err.message, 'bad-text');
+  }
+}
+
+function paramsFromForm() {
+  const params = new URLSearchParams();
+  if ($('marketHash').value.trim()) params.set('market_hash_name', $('marketHash').value.trim());
+  if ($('listingType').value && $('listingType').value !== 'any') params.set('listing_type', $('listingType').value);
+  params.set('sort_by', $('sortBy').value || 'lowest_price');
+  params.set('limit', $('limit').value || '50');
+  if (num('maxPrice') !== null) params.set('max_price_usd', num('maxPrice'));
+  if (num('maxFloat') !== null) params.set('max_float', num('maxFloat'));
+  if (num('paintIndex') !== null) params.set('paint_index', Math.trunc(num('paintIndex')));
+  if (num('paintSeed') !== null) params.set('paint_seed', Math.trunc(num('paintSeed')));
+  return params;
+}
+
+async function scanCurrent() {
+  setStatus('扫描 CSFloat 中...');
+  $('cards').innerHTML = '<div class="empty">扫描中。</div>';
+  try {
+    const rows = await fetchJson('/api/v1/csfloat/listings?' + paramsFromForm().toString(), {headers: headers()});
+    const phaseFilter = $('phaseFilter').value.trim();
+    const minTrades = num('minTrades') ?? 0;
+    state.rows = rows
+      .filter((row) => phaseMatches(row, phaseFilter))
+      .filter((row) => (row.seller_total_trades ?? 0) >= minTrades)
+      .map((row, index) => ({...row, _rowId: row.listing_id || `${Date.now()}-${index}`}));
+    setStatus(`CSFloat 返回 ${rows.length} 条，过滤后 ${state.rows.length} 条。`);
+    renderCards();
+    if (state.rows.length) await autoFillAndCalculate(rows.length, state.rows.length);
+  } catch (err) {
+    setStatus(err.message, 'bad-text');
+    $('cards').innerHTML = `<div class="empty bad-text">${esc(err.message)}</div>`;
+  }
+}
+
+async function scanEndingBids() {
+  const hours = Math.max(0.5, num('bidHours') ?? 4);
+  setStatus(`扫描 ${hours} 小时内结束的 auction...`);
+  $('cards').innerHTML = '<div class="empty">扫描 Bid 中。</div>';
+  const params = paramsFromForm();
+  params.set('listing_type', 'auction');
+  params.set('sort_by', 'ending_soon');
+  try {
+    let rows = [];
+    let usedFallbackSort = false;
+    try {
+      rows = await fetchJson('/api/v1/csfloat/listings?' + params.toString(), {headers: headers()});
+    } catch (err) {
+      params.set('sort_by', 'lowest_price');
+      rows = await fetchJson('/api/v1/csfloat/listings?' + params.toString(), {headers: headers()});
+      usedFallbackSort = true;
+    }
+    const phaseFilter = $('phaseFilter').value.trim();
+    const minTrades = num('minTrades') ?? 0;
+    const baseRows = rows
+      .filter((row) => phaseMatches(row, phaseFilter))
+      .filter((row) => (row.seller_total_trades ?? 0) >= minTrades)
+      .map((row, index) => ({...row, _rowId: row.listing_id || `bid-${Date.now()}-${index}`}));
+    const maxSeconds = hours * 3600;
+    const withTime = baseRows.filter((row) => auctionSeconds(row) !== null);
+    const withinWindow = withTime.length
+      ? withTime.filter((row) => {
+          const seconds = auctionSeconds(row);
+          return seconds !== null && seconds >= 0 && seconds <= maxSeconds;
+        })
+      : baseRows;
+    state.rows = withinWindow;
+    renderCards();
+    if ($('autoCsqaq').value === 'yes' && $('csqaqMode').value !== 'off' && state.rows.length) {
+      await fillCSQAQPrices({silent: true});
+    }
+    if (state.rows.length) await calculateBidRows(state.rows, {auto: true});
+    state.rows.sort((a, b) => (b._bid?.roi_on_cost ?? -999) - (a._bid?.roi_on_cost ?? -999));
+    renderCards();
+    const missingTimeNote = withTime.length ? '' : '；CSFloat 未返回结束时间，已按 auction 结果计算';
+    const fallbackNote = usedFallbackSort ? '；ending_soon 不可用，已降级排序' : '';
+    setStatus(`auction 返回 ${rows.length} 条，${hours} 小时窗口内 ${state.rows.length} 条${missingTimeNote}${fallbackNote}。`, state.rows.length ? 'good-text' : 'warn-text');
+  } catch (err) {
+    setStatus(err.message, 'bad-text');
+    $('cards').innerHTML = `<div class="empty bad-text">${esc(err.message)}</div>`;
+  }
+}
+
+async function autoFillAndCalculate(returnedCount, filteredCount) {
+  if ($('autoCsqaq').value === 'yes' && $('csqaqMode').value !== 'off') {
+    await fillCSQAQPrices({silent: true});
+  }
+  const calculable = state.rows.filter((row) => isFixedPriceListing(row) && Number(row.price_usd) > 0 && buildExits(row).length);
+  if (!calculable.length) {
+    setStatus(`CSFloat 返回 ${returnedCount} 条，过滤后 ${filteredCount} 条；暂无可自动计算的出口价。`, 'warn-text');
+    return;
+  }
+  await bulkCalculate(calculable, {auto: true});
+  const skipped = Math.max(0, filteredCount - calculable.length);
+  const note = skipped ? `，${skipped} 条仅标注` : '';
+  setStatus(`CSFloat 返回 ${returnedCount} 条，过滤后 ${filteredCount} 条；已自动计算 ${calculable.length} 条${note}。`, 'good-text');
+}
+
+function priceRef(row) {
+  if (isGemPhase(row)) return null;
+  return row?._csqaq_price || null;
+}
+function isFixedPriceListing(row) {
+  const type = String(row?.type || '').toLowerCase();
+  if (type === 'auction') return false;
+  return !type || type === 'buy_now' || type === 'screenshot';
+}
+function priceNote(row) {
+  if (!isFixedPriceListing(row)) return '拍卖当前价，不按可买入成本算 ROI';
+  return row?._price_note || '';
+}
+function isAuctionListing(row) {
+  return String(row?.type || '').toLowerCase() === 'auction';
+}
+function centsToUsd(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number / 100 : null;
+}
+function firstFinite(values) {
+  for (const value of values) {
+    const number = Number(value);
+    if (Number.isFinite(number) && number > 0) return number;
+  }
+  return null;
+}
+function auctionRaw(row) {
+  return row?.raw?.auction || row?.raw?.auction_details || row?.raw?.auctionDetails || row?.raw?.auction_info || {};
+}
+function rawAuctionCents(row, keys) {
+  const raw = row?.raw || {};
+  const auction = auctionRaw(row);
+  for (const source of [auction, raw]) {
+    for (const key of keys) {
+      const value = source?.[key];
+      if (value !== undefined && value !== null && value !== '') return centsToUsd(value);
+    }
+  }
+  return null;
+}
+function auctionBidPrice(row) {
+  return firstFinite([
+    row?.auction_min_next_bid_usd,
+    rawAuctionCents(row, ['min_next_bid', 'minNextBid', 'minimum_next_bid', 'minimumNextBid', 'next_bid', 'nextBid', 'minimum_bid', 'minimumBid']),
+    row?.auction_highest_bid_usd,
+    rawAuctionCents(row, ['current_bid', 'currentBid', 'highest_bid', 'highestBid', 'top_bid', 'topBid', 'bid']),
+    row?.price_usd
+  ]);
+}
+function auctionSeconds(row) {
+  const direct = Number(row?.auction_ends_in_seconds);
+  if (Number.isFinite(direct)) return direct;
+  const raw = row?.raw || {};
+  const auction = auctionRaw(row);
+  for (const source of [auction, raw]) {
+    for (const key of ['ends_in', 'end_in', 'time_left', 'timeLeft', 'expires_in', 'expiresIn', 'remaining_seconds', 'remainingSeconds']) {
+      const value = Number(source?.[key]);
+      if (Number.isFinite(value) && value >= 0) return value;
+    }
+  }
+  const endText = row?.auction_ends_at || auction?.ends_at || auction?.end_at || auction?.expires_at || raw?.auction_ends_at;
+  if (!endText) return null;
+  const end = Date.parse(endText);
+  if (!Number.isFinite(end)) return null;
+  return (end - Date.now()) / 1000;
+}
+function auctionTimeText(row) {
+  const seconds = auctionSeconds(row);
+  if (seconds === null) return '未知';
+  if (seconds <= 0) return '已结束';
+  const mins = Math.ceil(seconds / 60);
+  const hours = Math.floor(mins / 60);
+  const rest = mins % 60;
+  return hours ? `${hours}h ${rest}m` : `${rest}m`;
+}
+function fundingSettings() {
+  const mode = $('fundingMode').value;
+  let rate = num('depositFee');
+  let fixed = num('depositFixed');
+  if (mode === 'balance') { rate = 0; fixed = 0; }
+  if (rate === null) rate = mode === 'credit_card' ? 0.028 : mode === 'ach' ? 0.015 : 0;
+  if (fixed === null) fixed = mode === 'credit_card' ? 0.30 : 0;
+  return {fx: num('usdCny') ?? 6.8, rate, fixed};
+}
+function costForUsd(priceUsd) {
+  const price = Number(priceUsd || 0);
+  const {fx, rate, fixed} = fundingSettings();
+  return ((price + fixed) / (1 - rate)) * fx;
+}
+function usdForCost(costCny) {
+  const {fx, rate, fixed} = fundingSettings();
+  return Math.max(0, (Number(costCny || 0) / fx) * (1 - rate) - fixed);
+}
+function maxBidForTarget(row) {
+  const exits = buildExits(row);
+  const targetRoi = Math.max(0, num('bidTargetRoi') ?? 0.03);
+  let best = null;
+  for (const exit of exits) {
+    const sell = Number(exit.sell_price_cny);
+    const fee = Number(exit.fee_rate || 0);
+    if (!Number.isFinite(sell) || sell <= 0 || !Number.isFinite(fee) || fee >= 1) continue;
+    const netReceive = sell * (1 - fee);
+    const costLimit = netReceive / (1 + targetRoi);
+    const maxBidUsd = usdForCost(costLimit);
+    if (!best || maxBidUsd > best.max_bid_usd) {
+      best = {max_bid_usd: maxBidUsd, venue: exit.venue, target_roi: targetRoi};
+    }
+  }
+  return best;
+}
+function buildBidSummary(row, bidPrice, calculation) {
+  const bestLimit = maxBidForTarget(row);
+  const bestCalc = calculation?.best || null;
+  if (!bestLimit) return null;
+  const headroomUsd = bestLimit.max_bid_usd - bidPrice;
+  return {
+    current_bid_usd: bidPrice,
+    max_bid_usd: bestLimit.max_bid_usd,
+    headroom_usd: headroomUsd,
+    headroom_cny: headroomUsd * (num('usdCny') ?? 6.8),
+    target_roi: bestLimit.target_roi,
+    target_venue: bestLimit.venue,
+    ends_in_seconds: auctionSeconds(row),
+    roi_on_cost: bestCalc?.roi_on_cost ?? null,
+    net_profit_cny: bestCalc?.net_profit_cny ?? null
+  };
+}
+function refValue(row, manualId, refKey) {
+  const ref = priceRef(row);
+  const value = ref ? Number(ref[refKey]) : NaN;
+  if (Number.isFinite(value) && value > 0) return value;
+  const manual = num(manualId);
+  return manual !== null && manual > 0 ? manual : null;
+}
+function buildExits(row) {
+  const holdDays = num('holdDays') ?? 7;
+  const buffFee = num('buffFee') ?? 0.01;
+  const yyypFee = num('yyypFee') ?? 0.01;
+  const exits = [];
+  const buffSell = refValue(row, 'buffSell', 'buff_sell_price');
+  const buffBuy = refValue(row, 'buffBuy', 'buff_buy_price');
+  const yyypSell = refValue(row, 'yyypSell', 'yyyp_sell_price');
+  const yyypBuy = refValue(row, 'yyypBuy', 'yyyp_buy_price');
+  if (buffSell) exits.push({venue: 'BUFF挂单', sell_price_cny: buffSell, fee_rate: buffFee, expected_holding_days: holdDays});
+  if (buffBuy) exits.push({venue: 'BUFF求购', sell_price_cny: buffBuy, fee_rate: buffFee, is_buy_order: true, expected_holding_days: 0});
+  if (yyypSell) exits.push({venue: '悠悠挂单', sell_price_cny: yyypSell, fee_rate: yyypFee, expected_holding_days: holdDays});
+  if (yyypBuy) exits.push({venue: '悠悠求购', sell_price_cny: yyypBuy, fee_rate: yyypFee, is_buy_order: true, expected_holding_days: 0});
+  return exits;
+}
+function buildOpportunity(row, overridePriceUsd = null) {
+  const depositFee = num('depositFee');
+  const depositFixed = num('depositFixed');
+  const payload = {
+    item_name: row.market_hash_name || $('marketHash').value,
+    csfloat_price_usd: Number(overridePriceUsd ?? row.price_usd),
+    usd_cny: num('usdCny') ?? 6.8,
+    funding_mode: $('fundingMode').value,
+    exits: buildExits(row),
+    target_min_profit_cny: 2000,
+    target_min_roi: 0.03,
+    max_holding_days: 14
+  };
+  if (depositFee !== null) payload.deposit_fee_rate = depositFee;
+  if (depositFixed !== null) payload.deposit_fixed_usd = depositFixed;
+  return payload;
+}
+function estimateCost(row) {
+  return costForUsd(Number(row.price_usd || 0));
+}
+function refText(row, key, prefix) {
+  const value = priceRef(row)?.[key];
+  return value ? `${prefix} ${fmtCny(value)}` : `${prefix} -`;
+}
+function isGemPhase(row) {
+  const paintIndex = Number(row?.paint_index);
+  if ([415, 416, 568].includes(paintIndex)) return true;
+  const phase = String(phaseOf(row) || '').toLowerCase();
+  return ['ruby', 'sapphire', 'emerald'].some((name) => phase.includes(name));
+}
+function templateReference(row) {
+  if (isGemPhase(row)) return null;
+  const ref = priceRef(row);
+  if (!ref) return null;
+  const values = ['buff_sell_price', 'yyyp_sell_price']
+    .map((key) => Number(ref[key]))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  return values.length ? Math.min(...values) : null;
+}
+function patternBadge(row) {
+  const pattern = row.pattern || null;
+  if (!pattern?.is_tracked) return '';
+  const best = pattern.best || {};
+  const tier = best.tier || 'IN';
+  const fixedPrice = isFixedPriceListing(row);
+  if (!fixedPrice && !row._bid) {
+    return `<span class="pill warn">模板 ${esc(tier)} 待算 Bid</span>`;
+  }
+  const reference = templateReference(row);
+  if (!reference) {
+    const label = isGemPhase(row) ? '待宝石价' : '待补价';
+    return `<span class="pill warn">模板 ${esc(tier)} ${label}</span>`;
+  }
+  const costBasis = fixedPrice ? estimateCost(row) : costForUsd(auctionBidPrice(row));
+  const premium = (costBasis - reference) / reference;
+  const percent = (premium * 100).toFixed(1) + '%';
+  if (premium <= 0.2) {
+    return `<span class="pill good">模板 ${esc(tier)} 大漏 ${esc(percent)}</span>`;
+  }
+  if (premium <= 0.5) {
+    return `<span class="pill warn">模板 ${esc(tier)} 提醒 ${esc(percent)}</span>`;
+  }
+  return `<span class="pill">模板 ${esc(tier)} 仅标注 ${esc(percent)}</span>`;
+}
+function patternMetric(row) {
+  const pattern = row.pattern || null;
+  if (!pattern?.is_tracked) return '-';
+  const best = pattern.best || {};
+  const parts = [best.tier || 'IN'];
+  if (best.starred) parts.push('star');
+  if (best.tier_label) parts.push(best.tier_label);
+  return parts.join(' / ');
+}
+
+async function fillCSQAQPrices() {
+  if (!state.rows.length) {
+    setStatus('没有可补价的列表。', 'warn-text');
+    return;
+  }
+  if ($('csqaqMode').value === 'off') return;
+  $('csqaqInfo').textContent = '补价中...';
+  const names = [...new Set(state.rows.map((row) => row.market_hash_name).filter(Boolean))];
+  try {
+    const endpoint = $('csqaqMode').value === 'cache' ? '/api/v1/csqaq/cache/lookup' : '/api/v1/csqaq/prices/by-name';
+    const body = $('csqaqMode').value === 'cache'
+      ? {market_hash_names: names}
+      : {market_hash_names: names, prefer_cache: false};
+    const result = await fetchJson(endpoint, {method: 'POST', headers: headers(true), body: JSON.stringify(body)});
+    const map = result.normalized || {};
+    for (const row of state.rows) row._csqaq_price = map[row.market_hash_name] || null;
+    $('csqaqInfo').textContent = `${result.source || 'CSQAQ'} 命中 ${Object.keys(map).length}/${names.length}`;
+    renderCards();
+  } catch (err) {
+    $('csqaqInfo').innerHTML = `<span class="bad-text">${esc(err.message)}</span>`;
+  }
+}
+
+async function bulkCalculate(subset = null, options = {}) {
+  const rows = subset || state.rows;
+  const targetRows = options.targetRows || state.rows;
+  const mountId = options.mountId || 'cards';
+  const renderRows = options.renderRows || targetRows;
+  const payloadRows = [];
+  const skipped = [];
+  for (const row of rows) {
+    if (!isFixedPriceListing(row)) {
+      row._calc = null;
+      row._calcError = priceNote(row);
+      skipped.push(row);
+      continue;
+    }
+    const opportunity = buildOpportunity(row);
+    if (!opportunity.exits.length) {
+      row._calcError = '没有 BUFF/悠悠 出口价';
+      skipped.push(row);
+      continue;
+    }
+    payloadRows.push({row_id: row._rowId, listing: row, opportunity});
+  }
+  if (!payloadRows.length) {
+    renderCards(mountId, renderRows);
+    setStatus('没有可计算的出口价。', 'warn-text');
+    return;
+  }
+  setStatus(`批量计算 ${payloadRows.length} 条...`);
+  try {
+    const result = await fetchJson('/api/v1/opportunity/bulk-evaluate', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify({rows: payloadRows})
+    });
+    const byId = new Map((result.rows || []).map((row) => [row.row_id, row]));
+    for (const row of targetRows) {
+      const hit = byId.get(row._rowId);
+      if (!hit) continue;
+      row._calc = hit.calculation || null;
+      row._calcError = hit.error || null;
+    }
+    renderCards(mountId, renderRows);
+    setStatus(`已计算 ${payloadRows.length} 条，跳过 ${skipped.length} 条。`, 'good-text');
+  } catch (err) {
+    setStatus(err.message, 'bad-text');
+  }
+}
+
+async function calculateBidRows(subset = null, options = {}) {
+  const rows = subset || state.rows;
+  const mountId = options.mountId || 'cards';
+  const renderRows = options.renderRows || state.rows;
+  const payloadRows = [];
+  const skipped = [];
+  for (const row of rows) {
+    row._bid = null;
+    row._bidCalc = null;
+    if (!isAuctionListing(row)) {
+      skipped.push(row);
+      continue;
+    }
+    const bidPrice = auctionBidPrice(row);
+    const exits = buildExits(row);
+    if (!bidPrice || !exits.length) {
+      row._calcError = !bidPrice ? '没有可用 bid 价格' : '没有 BUFF/悠悠 出口价';
+      skipped.push(row);
+      continue;
+    }
+    const opportunity = buildOpportunity(row, bidPrice);
+    opportunity.exits = exits;
+    opportunity.target_min_profit_cny = 0;
+    opportunity.target_min_roi = Math.max(0, num('bidTargetRoi') ?? 0.03);
+    payloadRows.push({row_id: row._rowId, listing: row, opportunity});
+  }
+  if (!payloadRows.length) {
+    renderCards(mountId, renderRows);
+    if (!options.auto) setStatus('没有可计算的 Bid。', 'warn-text');
+    return;
+  }
+  if (!options.auto) setStatus(`计算 Bid ${payloadRows.length} 条...`);
+  try {
+    const result = await fetchJson('/api/v1/opportunity/bulk-evaluate', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify({rows: payloadRows})
+    });
+    const byId = new Map((result.rows || []).map((row) => [row.row_id, row]));
+    for (const row of rows) {
+      const hit = byId.get(row._rowId);
+      if (!hit) continue;
+      row._bidCalc = hit.calculation || null;
+      row._calcError = hit.error || null;
+      const bidPrice = auctionBidPrice(row);
+      if (hit.calculation && bidPrice) row._bid = buildBidSummary(row, bidPrice, hit.calculation);
+    }
+    renderCards(mountId, renderRows);
+    if (!options.auto) setStatus(`已计算 Bid ${payloadRows.length} 条，跳过 ${skipped.length} 条。`, 'good-text');
+  } catch (err) {
+    setStatus(err.message, 'bad-text');
+  }
+}
+
+function sortRows(mode) {
+  const getter = mode === 'roi'
+    ? (row) => row._bidCalc?.best?.roi_on_cost ?? row._calc?.best?.roi_on_cost ?? -999
+    : (row) => row._bidCalc?.best?.net_profit_cny ?? row._calc?.best?.net_profit_cny ?? -999999999;
+  state.rows.sort((a, b) => getter(b) - getter(a));
+  renderCards();
+}
+
+function renderCards(mountId = 'cards', rows = state.rows) {
+  const mount = $(mountId);
+  if (!rows.length) {
+    mount.innerHTML = '<div class="empty">还没有列表。</div>';
+    return;
+  }
+  mount.innerHTML = rows.map((row) => {
+    const ref = priceRef(row);
+    const calc = row._calc?.best || null;
+    const bidCalc = row._bidCalc?.best || null;
+    const displayCalc = calc || bidCalc;
+    const bid = row._bid || null;
+    const fixedPrice = isFixedPriceListing(row);
+    const note = priceNote(row);
+    const bidPrice = auctionBidPrice(row);
+    const profit = displayCalc?.net_profit_cny;
+    const roi = displayCalc ? (displayCalc.roi_on_cost * 100).toFixed(2) + '%' : (note ? '不计算' : '-');
+    const venue = displayCalc ? displayCalc.item_name.split(' -> ').pop() : '-';
+    const profitClass = profit == null ? '' : profit >= 2000 ? 'good-text' : profit > 0 ? 'warn-text' : 'bad-text';
+    const analysis = row._analysis ? `<div class="result">${esc(row._analysis)}</div>` : '';
+    const calcErrorText = row._calcError || (bid ? '' : note);
+    const calcError = calcErrorText ? `<div class="result ${fixedPrice ? 'bad-text' : 'warn-text'}">${esc(calcErrorText)}</div>` : '';
+    const sources = row._analysisSources ? `<div class="small" style="margin-top:8px">${esc(row._analysisSources)}</div>` : '';
+    const image = listingImageUrl(row);
+    const fade = fadeInfo(row);
+    const sourceBadge = row._is_uploaded_target ? '<span class="pill warn">截图标的</span>' : '';
+    const priceMetricLabel = fixedPrice ? 'CSF USD' : '当前/下一口 Bid';
+    const priceMetricValue = fixedPrice ? Number(row.price_usd) : bidPrice;
+    const costText = fixedPrice ? fmtCny(calc?.total_cost_cny ?? estimateCost(row)) : (bidPrice ? fmtCny(bidCalc?.total_cost_cny ?? costForUsd(bidPrice)) : '待 bid 价');
+    const bidClass = bid?.headroom_usd == null ? '' : bid.headroom_usd >= 0 ? 'good-text' : 'bad-text';
+    const bidMetrics = bid ? `
+          <div class="metric"><div class="k">剩余时间</div><div class="v">${esc(auctionTimeText(row))}</div></div>
+          <div class="metric"><div class="k">最高可 Bid</div><div class="v">${fmtUsd(bid.max_bid_usd)}</div></div>
+          <div class="metric"><div class="k">Bid 空间</div><div class="v ${bidClass}">${fmtUsd(bid.headroom_usd)}</div></div>
+          <div class="metric"><div class="k">目标出口</div><div class="v">${esc(bid.target_venue || '-')}</div></div>
+    ` : '';
+    return `
+      <article class="listing ${image ? '' : 'no-image'}">
+        ${image ? `<div class="listing-media"><img class="listing-img" src="${esc(image)}" alt="${esc(row.market_hash_name || 'CSFloat listing')}" loading="lazy" /></div>` : ''}
+        <div class="listing-body">
+        <div class="listing-title">
+          <div>
+            <div class="name">${esc(row.market_hash_name || '-')}</div>
+            <div class="small">${esc(descriptionOf(row))}</div>
+          </div>
+          <div class="price">${fmtUsd(priceMetricValue)}</div>
+        </div>
+        <div class="pill-row">
+          ${sourceBadge}
+          <span class="pill">${esc(row.type || '-')}</span>
+          <span class="pill">float ${esc(row.float_value ?? '-')}</span>
+          <span class="pill">seed ${esc(row.paint_seed ?? '-')}</span>
+          ${fade ? `<span class="pill good">${esc(fade.label)}</span>` : ''}
+          <span class="pill">index ${esc(row.paint_index ?? '-')}</span>
+          <span class="pill">phase ${esc(phaseOf(row) || '-')}</span>
+          ${patternBadge(row)}
+          <span class="pill">seller ${esc(row.seller_total_trades ?? '-')}</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="k">${esc(priceMetricLabel)}</div><div class="v">${fmtUsd(priceMetricValue)}</div></div>
+          <div class="metric"><div class="k">估算成本</div><div class="v">${esc(costText)}</div></div>
+          <div class="metric"><div class="k">模板</div><div class="v">${esc(patternMetric(row))}</div></div>
+          <div class="metric"><div class="k">BUFF 卖 / 求</div><div class="v">${esc(refText(row, 'buff_sell_price', '卖'))}<br>${esc(refText(row, 'buff_buy_price', '求'))}</div></div>
+          <div class="metric"><div class="k">悠悠 卖 / 求</div><div class="v">${esc(refText(row, 'yyyp_sell_price', '卖'))}<br>${esc(refText(row, 'yyyp_buy_price', '求'))}</div></div>
+          <div class="metric"><div class="k">最佳出口</div><div class="v">${esc(venue)}</div></div>
+          <div class="metric"><div class="k">净利润</div><div class="v ${profitClass}">${profit == null ? '-' : fmtCny(profit)}</div></div>
+          <div class="metric"><div class="k">ROI</div><div class="v ${profitClass}">${esc(roi)}</div></div>
+          ${bidMetrics}
+          <div class="metric"><div class="k">判断</div><div class="v">${esc(displayCalc?.verdict || '-')}</div></div>
+        </div>
+        <div class="pill-row">
+          ${ref ? '<span class="pill good">CSQAQ 已补</span>' : '<span class="pill warn">CSQAQ -</span>'}
+          ${bid ? `<span class="pill ${bidClass}">目标 ROI ${(bid.target_roi * 100).toFixed(1)}%</span>` : ''}
+          ${displayCalc ? `<span class="pill">回本 ${fmtCny(displayCalc.breakeven_sell_price_cny)}</span>` : ''}
+          ${displayCalc?.profit_per_day_cny != null ? `<span class="pill">日利润 ${fmtCny(displayCalc.profit_per_day_cny)}</span>` : ''}
+        </div>
+        <div class="actions">
+          ${row.url ? `<a href="${esc(row.url)}" target="_blank" rel="noreferrer"><button type="button">打开 CSFloat</button></a>` : ''}
+          <button data-action="calc-row" data-rowid="${esc(row._rowId)}" type="button">${fixedPrice ? '计算' : '算 Bid'}</button>
+          <button class="ai" data-action="analyze-row" data-rowid="${esc(row._rowId)}" type="button">AI 分析</button>
+        </div>
+        ${calcError}
+        ${analysis}
+        ${sources}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+async function analyzeOne(rowId) {
+  const row = state.rows.find((item) => item._rowId === rowId);
+  if (!row) return;
+  if (!row._calc) {
+    await bulkCalculate([row]);
+  }
+  if (!row._calc) {
+    setStatus('这条没有可用计算结果。', 'warn-text');
+    return;
+  }
+  row._analysis = 'GPT 分析中...';
+  renderCards();
+  const ref = priceRef(row);
+  const extra = [$('extraContext').value.trim(), ref ? 'CSQAQ参考价：' + JSON.stringify(ref) : ''].filter(Boolean).join('\n');
+  const payload = {
+    opportunity: buildOpportunity(row),
+    listing: row,
+    user_question: $('question').value,
+    extra_context: extra || null,
+    search_mode: $('searchMode').value,
+    force_search: true,
+    allowed_domains: allowedDomains(),
+    brave_count: 6,
+    openai_search_context_size: 'low'
+  };
+  if ($('searchQuery').value.trim()) payload.search_query = $('searchQuery').value.trim();
+  try {
+    const result = await fetchJson('/api/v1/ai/analyze', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify(payload)
+    });
+    row._analysis = result.analysis;
+    const src = (result.search_results || []).map((r) => `[${r.rank}] ${r.title}`).join(' / ');
+    row._analysisSources = [result.search_query_used ? 'Search: ' + result.search_query_used : '', src, (result.warnings || []).join('; ')].filter(Boolean).join('\n');
+    renderCards();
+    setStatus('GPT 分析完成。', 'good-text');
+  } catch (err) {
+    row._analysis = err.message;
+    renderCards();
+    setStatus(err.message, 'bad-text');
+  }
+}
+
+async function analyzeTopN() {
+  if (!state.rows.length) {
+    setStatus('没有列表。', 'warn-text');
+    return;
+  }
+  if (state.rows.some((row) => !row._calc && buildExits(row).length)) {
+    await bulkCalculate();
+  }
+  const topN = Math.max(1, Math.min(10, Math.trunc(num('topN') || 3)));
+  const picks = state.rows
+    .filter((row) => row._calc?.best && row._calc.best.net_profit_cny > 0 && !row._calc.best.verdict.startsWith('PASS'))
+    .sort((a, b) => b._calc.best.net_profit_cny - a._calc.best.net_profit_cny)
+    .slice(0, topN);
+  if (!picks.length) {
+    setStatus('没有正收益候选，未触发 GPT。', 'warn-text');
+    return;
+  }
+  for (let i = 0; i < picks.length; i++) {
+    setStatus(`GPT 分析 Top ${i + 1}/${picks.length}...`);
+    await analyzeOne(picks[i]._rowId);
+  }
+}
+
+async function refreshFx() {
+  setStatus('刷新汇率中...');
+  try {
+    const result = await fetchJson('/api/v1/fx/usdcny', {headers: headers()});
+    if (result.rate) {
+      $('usdCny').value = Number(result.rate).toFixed(4);
+      localStorage.setItem('cs2_usdCny', $('usdCny').value);
+      setStatus(`汇率 ${result.rate} ${result.cache?.hit ? '(cache)' : ''}`, 'good-text');
+    }
+  } catch (err) {
+    setStatus(err.message, 'bad-text');
+  }
+}
+
+async function csqaqStatus() {
+  try {
+    const result = await fetchJson('/api/v1/csqaq/status', {headers: headers()});
+    $('csqaqInfo').textContent = `token ${result.has_token ? 'yes' : 'no'} / cache ${result.cache_exists ? 'yes' : 'no'} / ${result.normalized_count || 0} 条`;
+  } catch (err) {
+    $('csqaqInfo').innerHTML = `<span class="bad-text">${esc(err.message)}</span>`;
+  }
+}
+
+document.querySelectorAll('.nav-button').forEach((button) => {
+  button.addEventListener('click', () => switchView(button.dataset.view || 'manual'));
+});
+switchView(localStorage.getItem('cs2_activeView') === 'agent' ? 'agent' : 'manual');
+$('resolveBtn').addEventListener('click', () => resolveSearch(true));
+$('quickSearch').addEventListener('keydown', async (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    await resolveSearch(true);
+  }
+});
+$('scanBtn').addEventListener('click', scanCurrent);
+$('bidScanBtn').addEventListener('click', scanEndingBids);
+$('clearBtn').addEventListener('click', () => {
+  state.rows = [];
+  renderCards();
+  setStatus('结果已清空。');
+});
+$('csqaqBtn').addEventListener('click', fillCSQAQPrices);
+$('csqaqStatusBtn').addEventListener('click', csqaqStatus);
+$('fxBtn').addEventListener('click', refreshFx);
+$('bulkCalcBtn').addEventListener('click', () => {
+  if (state.rows.length && state.rows.every((row) => isAuctionListing(row))) return calculateBidRows();
+  return bulkCalculate();
+});
+$('sortProfitBtn').addEventListener('click', () => sortRows('profit'));
+$('sortRoiBtn').addEventListener('click', () => sortRows('roi'));
+$('analyzeTopBtn').addEventListener('click', analyzeTopN);
+$('agentImage').addEventListener('change', handleAgentImage);
+$('agentImageBtn').addEventListener('click', () => $('agentImage').click());
+$('agentSendBtn').addEventListener('click', sendAgent);
+$('agentLog').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-agent-feedback]');
+  if (!button) return;
+  const box = button.closest('.agent-msg');
+  const index = Number(box?.dataset?.msgIndex);
+  if (!Number.isFinite(index)) return;
+  await sendAgentFeedback(index, button.dataset.agentFeedback);
+});
+$('agentPrompt').addEventListener('keydown', async (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    await sendAgent();
+  }
+});
+$('agentPrompt').addEventListener('paste', async (event) => {
+  const file = imageFileFromTransfer(event.clipboardData);
+  if (!file) return;
+  event.preventDefault();
+  await setAgentImage(file);
+});
+$('agentComposer').addEventListener('dragover', (event) => {
+  event.preventDefault();
+  $('agentComposer').classList.add('dragging');
+});
+$('agentComposer').addEventListener('dragleave', (event) => {
+  if (!event.currentTarget.contains(event.relatedTarget)) {
+    $('agentComposer').classList.remove('dragging');
+  }
+});
+$('agentComposer').addEventListener('drop', async (event) => {
+  event.preventDefault();
+  $('agentComposer').classList.remove('dragging');
+  const file = imageFileFromTransfer(event.dataTransfer);
+  if (file) await setAgentImage(file);
+});
+$('agentClearBtn').addEventListener('click', () => {
+  state.agentMessages = [];
+  state.agentRows = [];
+  clearAgentImage();
+  renderAgentLog();
+  renderCards('agentCards', state.agentRows);
+  setStatus('助手对话已清空。');
+});
+$('agentImportBtn').addEventListener('click', importAgentRows);
+$('agentToManualBtn').addEventListener('click', () => switchView('manual'));
+$('candidateMount').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const index = Number(button.dataset.candidate);
+  applyCandidate(index);
+  if (button.dataset.action === 'scan-candidate') await scanCurrent();
+});
+$('cards').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const rowId = button.dataset.rowid;
+  if (button.dataset.action === 'calc-row') {
+    const subset = state.rows.filter((row) => row._rowId === rowId);
+    if (subset.some((row) => isAuctionListing(row))) await calculateBidRows(subset);
+    else await bulkCalculate(subset);
+  }
+  if (button.dataset.action === 'analyze-row') await analyzeRowInAgent(rowId, state.rows);
+});
+$('agentCards').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const rowId = button.dataset.rowid;
+  if (button.dataset.action === 'calc-row') {
+    const subset = state.agentRows.filter((row) => row._rowId === rowId);
+    if (subset.some((row) => isAuctionListing(row))) {
+      await calculateBidRows(subset, {targetRows: state.agentRows, mountId: 'agentCards', renderRows: state.agentRows});
+    } else {
+      await bulkCalculate(subset, {targetRows: state.agentRows, mountId: 'agentCards', renderRows: state.agentRows});
+    }
+  }
+  if (button.dataset.action === 'analyze-row') await analyzeRowInAgent(rowId, state.agentRows);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{
+  "name": "default",
+  "description": "Default full-market knife and glove quote sheet watchlist.",
+  "universe": "knives_gloves",
+  "settings": {
+    "top_n": 50,
+    "scan_depth": 2,
+    "min_net_profit_cny": 1000,
+    "min_roi": 0.03,
+    "include_bid_scan": false,
+    "bid_hours": 4,
+    "concurrency": 1
+  },
+  "items": [
+    {
+      "label": "Butterfly Emerald FN",
+      "market_hash_name": "\u2605 Butterfly Knife | Gamma Doppler (Factory New)",
+      "paint_index": 568,
+      "phase_contains": "Emerald",
+      "notes": "Gem phase. Needs manual/export-specific reference before it can be treated as an A/B row.",
+      "max_candidates": 1
+    },
+    {
+      "label": "Karambit Emerald FN",
+      "market_hash_name": "\u2605 Karambit | Gamma Doppler (Factory New)",
+      "paint_index": 568,
+      "phase_contains": "Emerald",
+      "notes": "Gem phase. Template DB marks only tracked seeds; other seeds are untracked.",
+      "max_candidates": 1
+    },
+    {
+      "label": "M9 Sapphire FN",
+      "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+      "paint_index": 416,
+      "phase_contains": "Sapphire",
+      "notes": "Gem phase. Do not compare to generic Doppler floor.",
+      "max_candidates": 1
+    },
+    {
+      "label": "Karambit Sapphire FN",
+      "market_hash_name": "\u2605 Karambit | Doppler (Factory New)",
+      "paint_index": 416,
+      "phase_contains": "Sapphire",
+      "notes": "Gem phase. Do not compare to generic Doppler floor.",
+      "max_candidates": 1
+    },
+    {
+      "label": "M9 Ruby FN",
+      "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+      "paint_index": 415,
+      "phase_contains": "Ruby",
+      "notes": "Gem phase. Do not compare to generic Doppler floor.",
+      "max_candidates": 1
+    },
+    {
+      "label": "Karambit Ruby FN",
+      "market_hash_name": "\u2605 Karambit | Doppler (Factory New)",
+      "paint_index": 415,
+      "phase_contains": "Ruby",
+      "notes": "Gem phase. Do not compare to generic Doppler floor.",
+      "max_candidates": 1
+    },
+    {
+      "label": "Karambit Fade FN",
+      "market_hash_name": "\u2605 Karambit | Fade (Factory New)",
+      "max_candidates": 1
+    },
+    {
+      "label": "Butterfly Fade FN",
+      "market_hash_name": "\u2605 Butterfly Knife | Fade (Factory New)",
+      "max_candidates": 1
+    },
+    {
+      "label": "M9 Fade FN",
+      "market_hash_name": "\u2605 M9 Bayonet | Fade (Factory New)",
+      "max_candidates": 1
+    },
+    {
+      "label": "Talon Doppler P2 FN",
+      "market_hash_name": "\u2605 Talon Knife | Doppler (Factory New)",
+      "paint_index": 419,
+      "phase_contains": "Phase 2",
+      "max_candidates": 1
+    },
+    {
+      "label": "Specialist Crimson Kimono FT",
+      "market_hash_name": "\u2605 Specialist Gloves | Crimson Kimono (Field-Tested)",
+      "notes": "Pattern quality must be checked manually against the local pattern DB/source guide.",
+      "max_candidates": 1
+    },
+    {
+      "label": "Specialist Crimson Kimono MW",
+      "market_hash_name": "\u2605 Specialist Gloves | Crimson Kimono (Minimal Wear)",
+      "notes": "Pattern quality must be checked manually against the local pattern DB/source guide.",
+      "max_candidates": 1
+    },
+    {
+      "label": "Sport Pandora MW",
+      "market_hash_name": "\u2605 Sport Gloves | Pandora's Box (Minimal Wear)",
+      "max_candidates": 1
+    },
+    {
+      "label": "Sport Nocts FT",
+      "market_hash_name": "\u2605 Sport Gloves | Nocts (Field-Tested)",
+      "notes": "Only explicitly listed Nocts seeds are in the template DB.",
+      "max_candidates": 1
+    }
+  ]
+}

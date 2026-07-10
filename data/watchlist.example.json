@@ -1,0 +1,14 @@
+[
+  {
+    "item_name": "★ Butterfly Knife | Gamma Doppler Emerald (Factory New)",
+    "notes": "High-value phase knife; require full-fee spread and manual BUFF/UU liquidity check.",
+    "min_net_profit_cny": 3000,
+    "max_holding_days": 10
+  },
+  {
+    "item_name": "★ Talon Knife | Doppler Phase 2 (Factory New)",
+    "notes": "Auction mispricing candidate; check float, corner, and comparable listings before acting.",
+    "min_net_profit_cny": 2000,
+    "max_holding_days": 7
+  }
+]
