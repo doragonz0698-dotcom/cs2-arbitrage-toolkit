@@ -1,12 +1,19 @@
 # CS2 Arbitrage Toolkit v0.15
 
+## punctum · Linux
+From this directory, run `python3 -m venv .venv` and `.venv/bin/python -m pip install -r requirements.txt`.
+For a credential-free quote sheet, run `env -i PATH=/usr/bin:/bin CS2_SKIP_DOTENV=1 .venv/bin/python scripts/public_quotes.py`.
+Repeat `--item "AK-47 | Redline (Field-Tested)"` with exact market names to customize.
+Inspect timestamped Markdown/JSON under `outputs/public_quotes/`. The public Skinport floor and FX snapshot cannot establish CSFloat listing ROI or paint seed. Missing names return nonzero. Stop on rate limits.
+For the existing item-level research workflow see Quote Sheet Mode below.
+
 Local read-only CS2 skin arbitrage research tool.
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8787
+CS2_SKIP_DOTENV=1 .venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8787
 ```
 
 Open:

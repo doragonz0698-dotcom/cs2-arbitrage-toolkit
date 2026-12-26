@@ -1,6 +1,9 @@
 # Project State
 
-Last updated: 2026-07-02
+Stage: v0.15.0 · Linux public quotes
+punctum runs Python 3.14 in .venv. Public floors are written separately from item-level quote sheets. See README.md.
+
+Last updated: 2026-12-26
 
 ## Summary
 
@@ -102,11 +105,5 @@ Useful metadata/schema check:
 
 - `scripts/update_openapi_schema.py`
 
-Observed local environment during memory initialization:
-
-- WSL is available.
-- Project virtualenv exists at `.venv/bin/python`.
-- Windows `python` currently points to a Microsoft Store placeholder and is not usable from this shell.
-- `git` was not available in this shell.
-
+On punctum, Git and the native Python virtual environment at `.venv/bin/python` are available.
 See `docs/PROGRESS_LOG.md` for the latest verification result.

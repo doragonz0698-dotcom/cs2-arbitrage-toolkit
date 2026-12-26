@@ -1,6 +1,6 @@
 # Agent Workflow
 
-Last updated: 2026-07-01
+Last updated: 2026-12-26
 
 ## Startup Checklist
 
@@ -38,6 +38,7 @@ python scripts/generate_quote_sheet.py --watchlist default --top 50 --format bot
 9. Keep fixed-price listings and auction bid windows separate.
 10. Use generated calculations and local template labels as the basis for conclusions.
 11. Mark missing CSQAQ/export references as manual-review or label-only.
+12. When the user asks whether any matching listings exist or asks for a list, default to the full eligible list rather than a short sample. Clearly state the scan boundary, such as full tracked-seed coverage versus only the lowest-price window, and note any API limits that prevent proving full-market coverage.
 
 ## Code Change Workflow
 
@@ -50,18 +51,18 @@ python scripts/generate_quote_sheet.py --watchlist default --top 50 --format bot
 
 ## Recommended Checks
 
-Use the WSL venv in this environment:
+On punctum run from the project root. Use `scripts/public_quotes.py` for credential-free floor observations only.
 
 ```bash
-wsl --cd /mnt/d/Projects/cs2_arbitrage_toolkit env CS2_SKIP_DOTENV=1 .venv/bin/python scripts/regression_check.py
-wsl --cd /mnt/d/Projects/cs2_arbitrage_toolkit env CS2_SKIP_DOTENV=1 .venv/bin/python scripts/agent_regression_check.py
-wsl --cd /mnt/d/Projects/cs2_arbitrage_toolkit env CS2_SKIP_DOTENV=1 .venv/bin/python scripts/quote_sheet_regression_check.py
+env -i PATH=/usr/bin:/bin CS2_SKIP_DOTENV=1 .venv/bin/python scripts/regression_check.py
+env -i PATH=/usr/bin:/bin CS2_SKIP_DOTENV=1 .venv/bin/python scripts/agent_regression_check.py
+env -i PATH=/usr/bin:/bin CS2_SKIP_DOTENV=1 .venv/bin/python scripts/quote_sheet_regression_check.py
 ```
 
 For a local UI smoke test, start the app with dotenv skipped unless live API-backed behavior is required:
 
 ```bash
-wsl --cd /mnt/d/Projects/cs2_arbitrage_toolkit env CS2_SKIP_DOTENV=1 .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8787
+env -i PATH=/usr/bin:/bin CS2_SKIP_DOTENV=1 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8787
 ```
 
 Then check `http://localhost:8787/ui`.

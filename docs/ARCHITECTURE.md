@@ -1,6 +1,10 @@
 # Architecture
 
-Last updated: 2026-07-01
+## Public floor reports
+
+scripts/public_quotes.py makes one anonymous Skinport items request (USD, Brotli), filters exact names, then uses FXClient. Files stay in outputs/public_quotes. No dotenv, listing classification, login, marketplace actions or automatic retries.
+
+Last updated: 2026-12-26
 
 ## System Shape
 

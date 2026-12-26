@@ -6,3 +6,5 @@ python-dotenv>=1.0
 orjson>=3.10
 openai>=2.0.0
 pywebview>=6.2
+
+brotli>=1.1

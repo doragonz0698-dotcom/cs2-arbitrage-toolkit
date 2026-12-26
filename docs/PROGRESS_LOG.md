@@ -1,5 +1,46 @@
 # Progress Log
 
+## 2026-12-26 - Linux public quotes, retention and timer activation
+
+Added scripts/public_quotes.py with Brotli support and bounded snapshot retention (--keep-last 120, keeping paired JSON/MD files). Native pip check, all three offline regressions and scripts/public_quotes_check.py passed. Skinport returned 38,130+ records, 3/3 default floors and Yahoo FX. Enabled cs2-public-quotes.timer (every 6 hours) on punctum and verified a systemd user oneshot run (Result=success, ExecMainStatus=0). The existing engine processed 50 fixed-price Nocts rows from 2026-08-23 with archived FX and reference prices. The isolated authenticated CLI exited 2 without credentials. No live CSFloat or CSQAQ validation.
+
+## 2026-08-23 - Live Gem Tracked Template Scan
+
+Status: complete.
+
+Work completed:
+
+- Ran a paginated read-only CSFloat fixed-price scan for local gem template scope: Butterfly Knife, M9 Bayonet, and Karambit Ruby/Sapphire/Emerald across Factory New and Minimal Wear.
+- Generated `outputs/quote_sheets/2026-08-23_gem_tracked_templates.json` and `outputs/quote_sheets/2026-08-23_gem_tracked_templates.md`.
+- Filtered live listings against the local gem template rules in `data/pattern_templates.json`.
+
+Verification:
+
+- Passed: completed 18/18 gem combinations with 35 read-only CSFloat requests, 406 raw listing rows seen, and 51 tracked template listings found.
+- Result coverage by phase: Ruby 16, Sapphire 11, Emerald 24. Coverage by knife: Butterfly Knife 19, M9 Bayonet 15, Karambit 17.
+- Black Pearl 417 was not included because it is not tracked by the current local gem template rules.
+- No CSFloat rate limit was hit, and no `.env`, `.env.backup`, API keys, tokens, cookies, or private logs were opened or printed.
+
+## 2026-08-23 - Live Nocts Tracked Pattern Scan
+
+Status: complete.
+
+Work completed:
+
+- Ran a targeted read-only quote sheet scan for Sport Gloves Nocts across FN/MW/FT/WW/BS fixed-price listings.
+- Generated `outputs/quote_sheets/2026-08-23_nocts_tracked_2026-08-23.json` and `outputs/quote_sheets/2026-08-23_nocts_tracked_2026-08-23.md`.
+- Checked returned listings against `data/pattern_templates.json` Nocts tracked pattern seeds.
+- Followed up with a Minimal Wear-only scan and a seed-by-seed Nocts MW fixed-price probe across all unique tracked Nocts seeds.
+- Generated `outputs/quote_sheets/2026-08-23_nocts_mw_only_2026-08-23.json`, `outputs/quote_sheets/2026-08-23_nocts_mw_only_2026-08-23.md`, and `outputs/quote_sheets/2026-08-23_nocts_mw_seed_probe.json`.
+
+Verification:
+
+- Passed: live scan completed with 5 planned items, 5 resolved candidates, 214 scanned listings, 5/5 CSQAQ reference hits, 12 returned rows, and 0 missing-data rows.
+- Found 4 tracked Nocts fixed-price listings in the returned rows, all Battle-Scarred and all negative ROI under current generic exit references.
+- Passed: Minimal Wear-only quote sheet scanned 50 listings with 0 tracked rows in the lowest-price window.
+- Passed: seed-by-seed Nocts MW probe searched 72/72 unique tracked seeds and found 36 tracked Minimal Wear fixed-price listings; no CSFloat rate limit was hit.
+- No `.env`, `.env.backup`, API keys, tokens, cookies, or private logs were opened or printed.
+
 ## 2026-07-02 - Full Scan Loading Fix
 
 Status: complete.

@@ -1,6 +1,10 @@
 # Decisions
 
-Last updated: 2026-07-02
+## 2026-12-26 · Separate public floors from listing economics
+
+Use the public CLI on punctum when credentials are out of scope. Never feed aggregate floors into CSFloat listings as synthetic opportunities.
+
+Last updated: 2026-12-26
 
 ## Durable Decisions
 

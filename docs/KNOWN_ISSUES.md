@@ -1,6 +1,6 @@
 # Known Issues
 
-Last updated: 2026-07-02
+Last updated: 2026-12-26
 
 ## Intentional Limits
 
@@ -19,9 +19,7 @@ Last updated: 2026-07-02
 
 ## Local Environment Notes
 
-- WSL is available and the project venv is at `.venv/bin/python`.
-- Windows `python` is not usable in the current shell; it resolves to the Microsoft Store placeholder.
-- `git` is not available in the current shell, so worktree status could not be checked during memory initialization.
+- Native Linux .venv on punctum. Public floors are aggregate observations. Authenticated CSFloat and CSQAQ were outside the credential-free verification. Steam public priceoverview returned HTTP 429, so requests stopped.
 - Some non-ASCII resolver fixtures may display poorly in certain terminal views. Preserve source encoding and verify behavior with regression scripts before changing them.
 
 ## Operational Risks

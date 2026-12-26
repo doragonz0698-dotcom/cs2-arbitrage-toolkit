@@ -1,6 +1,9 @@
 # Next Actions
 
-Last updated: 2026-07-01
+P0: Check timestamps and coverage before using public quotes.
+P1: Extend phase-specific reference coverage for gems.
+
+Last updated: 2026-12-26
 
 ## Highest Priority
 
@@ -19,8 +22,8 @@ Last updated: 2026-07-01
 
 ## Engineering Follow-Ups
 
-1. Resolve local Windows toolchain friction if needed: current shell has no usable `git`, and Windows `python` points to the Microsoft Store placeholder.
-2. Prefer WSL project venv commands for checks in this environment: `.venv/bin/python`.
+1. Check source timestamps and the public floor response before scheduling observations.
+2. Prefer native Linux project venv commands for checks in this environment: `.venv/bin/python`.
 3. Keep `CS2_SKIP_DOTENV=1` on routine offline checks.
 4. Verify Chinese/nickname resolver fixtures carefully before editing; preserve existing behavior and encoding.
 5. Do not enable Codex Bridge until there is a reviewed, guarded, read-only-safe bridge design.
