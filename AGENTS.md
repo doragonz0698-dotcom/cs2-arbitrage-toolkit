@@ -36,3 +36,8 @@ Quote sheet workflow:
 - Base conclusions on generated calculations and local template labels, not on subjective model guesses.
 - Fixed-price listings and auction bid windows must stay separate. Auction ROI uses the next/current bid price, not the listing floor.
 - If CSQAQ/export reference data is missing, mark the row as needing manual review or label-only; do not invent A/B opportunities.
+
+## Human Reading Surface & Global Routing (Global Rules)
+
+- **Fixed `:8788` Annotated Webpage**: Do not hand raw `.md` files to the user as the reading surface for quote-sheet reviews, analyses, or reports (`q_20261226_no_raw_md_webpage_reading`), and never rely solely on T3's narrow inline preview box without a direct browser URL. Keep `.md`/`.json` as backend data; publish human reading artifacts in place to `/home/drgz/services/reader/site/cs2/<session-slug>/index.html` (with semantic highlights, annotations, and numbered source citations) and deliver clickable `http://100.99.85.7:8788/cs2/<session-slug>/` and `http://192.168.4.27:8788/cs2/<session-slug>/` links.
+- **Route Global Matters to Project Ops**: Automatically hand off any cross-project standards, global habit changes, or shared host infrastructure/services/timers to `Project Ops` (`/home/drgz/Projects/Project Ops`).
