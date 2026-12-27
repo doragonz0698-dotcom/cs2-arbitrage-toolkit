@@ -3,7 +3,7 @@
 Stage: v0.15.0 · Linux public quotes
 punctum runs Python 3.14 in .venv. Public floors are written separately from item-level quote sheets. See README.md.
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## Summary
 
@@ -84,6 +84,7 @@ The tool must not automate buying, selling, listing, Steam login, cookie use, tr
 - Broad names and nicknames use CSQAQ goods/name search rather than guessed default knives.
 - Pattern/template database: `data/pattern_templates.json`.
 - Pattern DB version in README/status: `0.2.0`.
+- Offline bilingual CS2 item catalog (MIT, sourced from `ByMykel/CSGO-API`): `data/csgo_api_catalog.json` (2,246 EN/zh-CN skins, 24 Doppler/Gamma phase paint indexes, exact float bounds & legal wears), accessed read-only via `app/item_catalog.py` and refreshed via `scripts/sync_csgo_api_catalog.py`.
 - Seeds outside explicitly listed tiers remain untracked; they are not automatically assigned `T3+`.
 
 ### Generated and Runtime Artifacts
@@ -100,6 +101,8 @@ Primary checks:
 - `scripts/regression_check.py`
 - `scripts/agent_regression_check.py`
 - `scripts/quote_sheet_regression_check.py`
+- `scripts/public_quotes_check.py`
+- `scripts/item_catalog_check.py`
 
 Useful metadata/schema check:
 

@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-12-27 - Offline bilingual ByMykel/CSGO-API item catalog (Tier A OSS pilot)
+
+Added read-only, credential-free ByMykel/CSGO-API (MIT) static catalog integration: `scripts/sync_csgo_api_catalog.py`, `app/item_catalog.py`, `scripts/item_catalog_check.py`, and cached bilingual dataset `data/csgo_api_catalog.json` (2,246 EN/zh-CN CS2 skins, 927 KB). Benchmark against local hardcoded `app/presets.py` and `app/market_universe.py`: expands Doppler/Gamma `paint_index -> phase` map from 12 to 24 (+100%, covering 617–619, 852–855, 1119–1123), expands bilingual skin coverage to 2,246 skins (94 gloves, 696 knives, 1,456 guns/equipment vs 8 gloves / 15 knives / 0 guns in `presets.py`), provides exact game-file `min_float`/`max_float` and legal wear checks, and identifies 316 phantom non-existent knife/glove entries (13.86%) plus 200 missing real wear pairs in `market_universe.py` without mutating existing engine behavior. All four existing regression checks and `scripts/item_catalog_check.py` passed.
+
 ## 2026-12-26 - Linux public quotes, retention and timer activation
 
 Added scripts/public_quotes.py with Brotli support and bounded snapshot retention (--keep-last 120, keeping paired JSON/MD files). Native pip check, all three offline regressions and scripts/public_quotes_check.py passed. Skinport returned 38,130+ records, 3/3 default floors and Yahoo FX. Enabled cs2-public-quotes.timer (every 6 hours) on punctum and verified a systemd user oneshot run (Result=success, ExecMainStatus=0). The existing engine processed 50 fixed-price Nocts rows from 2026-08-23 with archived FX and reference prices. The isolated authenticated CLI exited 2 without credentials. No live CSFloat or CSQAQ validation.
