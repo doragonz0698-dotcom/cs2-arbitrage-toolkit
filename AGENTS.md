@@ -49,8 +49,12 @@ Quote sheet workflow:
   - **能力水位只准向上叠加，严禁降级自造。** 体检、评审、生成等管线须先确定跨项目同类最高基线（如 Punctum 三方盲审深度），保留其全部能力，再叠加实测最佳方案。逐项验证并记录增益，任何能力退化均不得替换或上线。
 - **Weekly Automated OSS Scout & Safe Auto-Pilot**: `Project Ops` runs an automated weekly GitHub scout & sandboxed pilot every **Sunday 05:00 PST** (`scheduled-task:3e4ce4d2-546a-4bf1-a9bb-f6514797d49d`, guarded by `/home/drgz/Projects/Project Ops/scripts/oss_pilot_guard.py`). Every pilot creates a pre-pilot tag/archive (`pre-pilot/<slug>`), verifies in an isolated worktree against all CS2 regression checks + secret scan, and auto-rolls back on any failure. Tier A read-only helper/check tools may auto-pilot; Tier B pricing/live-fetch/strategy changes require explicit user approval. Ledger: `http://192.168.4.27:8788/project-ops/oss-weekly-pilot/`.
 
-## RULE #03 · 控制面路由
+## RULE #03 · 控制面路由与专职线程自动分流
 
-业务会话或 chat 遇到全局治理、跨项目规则、公共基础设施或新项目纳管，必须通过 t3_thread_launch 新建或 t3_thread_send 发送至 Project Ops 真实项目（projectId a96c0210-700b-4818-b355-e1923f187753）的独立线程，核对目标项目并保留线程链接。严禁在业务项目或 chat 内用 delegate_task 挂“Project Ops”假标题冒充转交。
+- 在 chat 或任何业务会话中，任务明确属于已注册项目或常驻专职线程（如 Steam 监控、各项目主线程），涉及持续执行、排查、改造、写稿或开发时，第一时间主动转交。当前线程已经负责该任务时直接继续，避免重复转交。chat 仅保留日常问答、跨领域思想碰撞和一步只读快查。
+
+- 先用 t3_thread_list 查找并核对真实目标 projectId 和线程职责。已有活跃专职线程，用 t3_thread_send 直送。没有合适线程，用 t3_thread_launch 在目标项目下新建顶层线程，默认设置 notifyOnCompletion: false。交接时说明目标、进度和限制，向原会话原样返回工具提供的可点击 link，非必要不再回刷。严禁在当前会话用 delegate_task 挂假项目标题冒充转交。
+
+- 全局治理、跨项目规则、公共基础设施和新项目纳管统一交由 punctum 上真实的 Project Ops 独立线程（projectId a96c0210-700b-4818-b355-e1923f187753）负责，遵循上述查找与转交步骤。
 
 Project Ops 每周日 05:00 PST 巡检全部 8 个项目（Project Ops、Alter Orbis、CS2、AShare Copilot、Punctum、亡命之计、punctum-telemetry、lingua-nova）。
