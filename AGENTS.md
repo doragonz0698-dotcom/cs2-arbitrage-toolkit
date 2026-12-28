@@ -48,3 +48,9 @@ Quote sheet workflow:
   - **真拉源码、真装真测，默认复用组装。** 先核查安全边界，拉取入围方案源码，在隔离环境安装并用同一组脱敏样例与本地基线实测，记录版本、命令、结果和取舍。默认直接引入、组合或二次改造最佳方案，自研只做差异化衔接与私域适配。仅在明确违反安全红线（私密数据外传、自动交易、凭据暴露等）或平台硬不兼容时才可排除候选，须记录证据并继续找替代。严禁仅凭纸面对比或以“轻量、零依赖”为由退回手搓。遵守项目只读、凭据隔离和审批要求。
   - **能力水位只准向上叠加，严禁降级自造。** 体检、评审、生成等管线须先确定跨项目同类最高基线（如 Punctum 三方盲审深度），保留其全部能力，再叠加实测最佳方案。逐项验证并记录增益，任何能力退化均不得替换或上线。
 - **Weekly Automated OSS Scout & Safe Auto-Pilot**: `Project Ops` runs an automated weekly GitHub scout & sandboxed pilot every **Sunday 05:00 PST** (`scheduled-task:3e4ce4d2-546a-4bf1-a9bb-f6514797d49d`, guarded by `/home/drgz/Projects/Project Ops/scripts/oss_pilot_guard.py`). Every pilot creates a pre-pilot tag/archive (`pre-pilot/<slug>`), verifies in an isolated worktree against all CS2 regression checks + secret scan, and auto-rolls back on any failure. Tier A read-only helper/check tools may auto-pilot; Tier B pricing/live-fetch/strategy changes require explicit user approval. Ledger: `http://192.168.4.27:8788/project-ops/oss-weekly-pilot/`.
+
+## RULE #03 · 控制面路由
+
+业务会话或 chat 遇到全局治理、跨项目规则、公共基础设施或新项目纳管，必须通过 t3_thread_launch 新建或 t3_thread_send 发送至 Project Ops 真实项目（projectId a96c0210-700b-4818-b355-e1923f187753）的独立线程，核对目标项目并保留线程链接。严禁在业务项目或 chat 内用 delegate_task 挂“Project Ops”假标题冒充转交。
+
+Project Ops 每周日 05:00 PST 巡检全部 8 个项目（Project Ops、Alter Orbis、CS2、AShare Copilot、Punctum、亡命之计、punctum-telemetry、lingua-nova）。
